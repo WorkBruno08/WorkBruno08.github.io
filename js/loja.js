@@ -2,7 +2,7 @@
 import * as Drive from './drive.js';
 import * as Apps from './apps.js';
 
-export const V = '3.1';
+export const V = '3.4';
 const PASTA = 'application/vnd.google-apps.folder';
 const numV = n => parseInt(String(n).replace(/^v/i, ''), 10);
 
@@ -22,7 +22,7 @@ export async function listar(raiz) {
       pasta: f.id, id: j.id || f.name, nome: j.nome || f.name, descricao: j.descricao || '',
       versao: +(j.versaoAtual || j.versao) || (versoes.length ? versoes[versoes.length - 1] : 1),
       versoes: versoes.length ? versoes : [+(j.versaoAtual || j.versao) || 1],
-      tamanho: +j.tamanho || 0, versaoApp: j.versaoDaApp || null, portalApp: j.portalApp || null,
+      tamanho: +j.tamanho || 0, versaoApp: j.versaoDaApp || null, versoesDaApp: j.versoesDaApp || {}, portalApp: j.portalApp || null,
       icone: j.icone || null, atualizadoEm: j.atualizadoEm || null, enviadoPor: j.enviadoPor || null,
     });
   }

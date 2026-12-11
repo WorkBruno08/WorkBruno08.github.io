@@ -1,6 +1,6 @@
 /* Portal — estilos */
 :root{
-  --portal-versao:"3.3";
+  --portal-versao:"3.4";
   --raio:1rem;
   font-family:"Inter","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
   color:var(--tinta); background:var(--fundo);
@@ -409,3 +409,41 @@ input:not([type=file]):not([type=range]),select{border-radius:0.625rem;padding:.
 .btn.ocupado{opacity:.75;cursor:progress;position:relative;padding-left:2.1rem}
 .btn.ocupado::before{content:"";position:absolute;left:.7rem;top:50%;width:.9rem;height:.9rem;margin-top:-.45rem;border:.15rem solid currentColor;border-right-color:transparent;border-radius:50%;animation:rodar .8s linear infinite}
 @keyframes rodar{to{transform:rotate(360deg)}}
+/* 3.4: Aspeto — nome, logótipo, cor de destaque, cantos, ecrã inicial, animações */
+.t-auto{background:linear-gradient(135deg,#f5f6f8 50%,#000 50%)}.t-auto i:nth-child(1){background:#fff}.t-auto i:nth-child(2){background:#1c2541}.t-auto i:nth-child(3){background:#9db2ff}
+.rotulo{margin:.8rem 0 .2rem;font-size:.85rem;font-weight:650;color:var(--suave)}
+.linha-nome{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.4rem 0}
+.linha-nome input{flex:1;min-width:10rem}
+.logo-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:.5rem}
+.logo-op{font:inherit;display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.6rem .4rem;border:1px solid var(--borda);border-radius:var(--raio);background:var(--cartao);color:var(--tinta);cursor:pointer;font-size:.8rem;text-align:center}
+.logo-op img{width:3rem;height:3rem}
+.logo-op.ativo{border-color:var(--acento);box-shadow:0 0 0 2px var(--acento) inset;font-weight:650}
+.cor-ops{display:flex;flex-wrap:wrap;gap:.45rem;margin:.4rem 0}
+.cor-op{font:inherit;display:flex;align-items:center;gap:.45rem;padding:.4rem .7rem .4rem .45rem;border:1px solid var(--borda);border-radius:999px;background:var(--cartao);color:var(--tinta);cursor:pointer;font-size:.85rem}
+.cor-op i{width:1.25rem;height:1.25rem;border-radius:50%;display:block}
+.cor-op.ativo{border-color:var(--acento);box-shadow:0 0 0 2px var(--acento) inset;font-weight:650}
+/* tamanho dos cartões */
+.grelha{grid-template-columns:repeat(auto-fill,minmax(var(--cartao-min,9.6875rem),1fr))}
+:root[data-cartoes="pequenos"]{--cartao-min:7.5rem}
+:root[data-cartoes="pequenos"] .cartao .icone-app{width:2.75rem;height:2.75rem;font-size:1.1rem}
+:root[data-cartoes="grandes"]{--cartao-min:13rem}
+:root[data-cartoes="grandes"] .cartao .icone-app{width:4.25rem;height:4.25rem;font-size:1.7rem}
+/* cantos */
+:root[data-cantos="retos"]{--raio:.35rem}
+:root[data-cantos="retos"] .btn,:root[data-cantos="retos"] input,:root[data-cantos="retos"] select,:root[data-cantos="retos"] .icone-app,:root[data-cantos="retos"] .teclado button,:root[data-cantos="retos"] .alternar,:root[data-cantos="retos"] .alternar button{border-radius:.3rem}
+:root[data-cantos="retos"] .dialogo,:root[data-cantos="retos"] .painel{border-radius:.5rem}
+:root[data-cantos="redondos"]{--raio:1.5rem}
+:root[data-cantos="redondos"] .btn,:root[data-cantos="redondos"] .alternar,:root[data-cantos="redondos"] .alternar button{border-radius:999px}
+:root[data-cantos="redondos"] .dialogo,:root[data-cantos="redondos"] .painel{border-radius:1.75rem}
+:root[data-cantos="redondos"] .icone-app{border-radius:1.25rem}
+/* animações reduzidas */
+:root[data-anim="reduzidas"] *,:root[data-anim="reduzidas"] *::before,:root[data-anim="reduzidas"] *::after{transition:none!important;animation-duration:.001s!important;animation-iteration-count:1!important}
+/* eliminar do Drive: mais perigoso */
+.zona-perigo{border:2px solid var(--erro);border-radius:var(--raio);padding:.3rem 1rem .8rem;margin:1rem 0;background:var(--erro-suave)}
+.zona-perigo h3{color:var(--erro);margin-top:.6rem}
+.zona-perigo li{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.btn.perigo.forte{background:var(--erro);color:#fff;border-color:var(--erro);font-weight:700}
+.dialogo.perigo-drive{border-top:.4rem solid var(--erro)}
+.dialogo.perigo-drive #el-titulo{color:var(--erro)}
+.dialogo.perigo-drive #el-ok{background:var(--erro);color:#fff;border-color:var(--erro);font-weight:700}
+.perigo-forte{color:var(--erro)}

@@ -1,6 +1,6 @@
 // drive.js — Google Drive (só a permissão drive.file: o Portal vê apenas o que ele próprio cria)
 
-export const V = '3.3';
+export const V = '3.4';
 export const ESCOPO = 'https://www.googleapis.com/auth/drive.file';
 const API = 'https://www.googleapis.com/drive/v3';
 const UP = 'https://www.googleapis.com/upload/drive/v3';
@@ -73,7 +73,17 @@ export function revogar() {
 }
 
 /* ---------------- Pedidos ---------------- */
+// 3.4: quando o Google diz "devagar" (demasiados pedidos seguidos) ou tem um erro passageiro, espera e tenta outra vez
 async function pedido(url, opcoes = {}) {
+  for (let tentativa = 0; ; tentativa++) {
+    try { return await pedidoUmaVez(url, opcoes); }
+    catch (e) {
+      if (!e.repetir || tentativa >= 4 || opcoes.signal?.aborted) throw e;
+      await new Promise(r => setTimeout(r, 1000 * 2 ** tentativa + Math.random() * 400));
+    }
+  }
+}
+async function pedidoUmaVez(url, opcoes = {}) {
   if (!temToken()) throw erro('sem_token', 'É preciso ligar ao Drive.');
   if (opcoes.signal?.aborted) throw erro('cancelado', 'Cancelado.');
   let r;
@@ -89,7 +99,9 @@ async function pedido(url, opcoes = {}) {
   if (!r.ok) {
     let t = ''; try { t = await r.text(); } catch (e) {}
     let msg = t; try { msg = JSON.parse(t).error.message; } catch (e) {}
-    throw erro(r.status === 404 ? 'nao_existe' : r.status === 403 || r.status === 429 ? 'limite' : 'drive', `Drive (${r.status}): ${String(msg).slice(0, 200)}`);
+    const e = erro(r.status === 404 ? 'nao_existe' : r.status === 403 || r.status === 429 ? 'limite' : 'drive', `Drive (${r.status}): ${String(msg).slice(0, 200)}`);
+    e.repetir = r.status === 429 || r.status >= 500 || (r.status === 403 && /rate ?limit|ratelimit|too many|quota/i.test(t));
+    throw e;
   }
   return r;
 }
@@ -129,8 +141,36 @@ export function pasta(nome, pai) {
   });
 }
 
+// 3.4: comparar versões declaradas pelas apps ("1.10" > "1.9"; "v20" > "v4"). null = sem versão declarada.
+export function compararVersoesApp(a, b) {
+  const pa = String(a ?? '').match(/\d+/g), pb = String(b ?? '').match(/\d+/g);
+  if (!pa || !pb) return 0;
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const x = +(pa[i] || 0), y = +(pb[i] || 0); if (x !== y) return x - y; }
+  return 0;
+}
+// A versão "atual" de uma app: a que tem a versão declarada mais alta; sem declaração, a de número maior
+export function maisRecente(numeros, mapa = {}) {
+  let melhor = null;
+  for (const n of numeros) {
+    if (melhor === null) { melhor = n; continue; }
+    const a = mapa['v' + n], b = mapa['v' + melhor];
+    const c = a && b && /\d/.test(a) && /\d/.test(b) ? compararVersoesApp(a, b) : 0;
+    if (c > 0 || (c === 0 && n > melhor)) melhor = n;
+  }
+  return melhor;
+}
+
 // Envio com XMLHttpRequest: dá o progresso dentro de cada ficheiro e pode ser cancelado
-function enviarXHR(metodo, url, cabecalhos, corpo, { progresso, sinal } = {}) {
+async function enviarXHR(metodo, url, cabecalhos, corpo, op = {}) {
+  for (let tentativa = 0; ; tentativa++) {
+    try { return await enviarXHRUmaVez(metodo, url, cabecalhos, corpo, op); }
+    catch (e) {
+      if (!e.repetir || tentativa >= 4 || op.sinal?.aborted) throw e;
+      await new Promise(r => setTimeout(r, 1000 * 2 ** tentativa + Math.random() * 400));
+    }
+  }
+}
+function enviarXHRUmaVez(metodo, url, cabecalhos, corpo, { progresso, sinal } = {}) {
   return new Promise((res, rej) => {
     if (sinal?.aborted) return rej(erro('cancelado', 'Cancelado.'));
     const x = new XMLHttpRequest();
@@ -143,7 +183,11 @@ function enviarXHR(metodo, url, cabecalhos, corpo, { progresso, sinal } = {}) {
     x.onload = () => {
       sinal?.removeEventListener('abort', parar);
       if (x.status === 401) { esquecerToken(); return rej(erro('sem_token', 'O acesso ao Drive expirou. Liga outra vez.')); }
-      if (x.status < 200 || x.status >= 300) return rej(erro(x.status === 403 || x.status === 429 ? 'limite' : 'drive', `Drive (${x.status}): ${x.responseText.slice(0, 200)}`));
+      if (x.status < 200 || x.status >= 300) {
+        const e = erro(x.status === 403 || x.status === 429 ? 'limite' : 'drive', `Drive (${x.status}): ${x.responseText.slice(0, 200)}`);
+        e.repetir = x.status === 429 || x.status >= 500 || (x.status === 403 && /rate ?limit|ratelimit|too many|quota/i.test(x.responseText));
+        return rej(e);
+      }
       try { res(JSON.parse(x.responseText || '{}')); } catch (e) { res({}); }
     };
     x.onerror = () => { sinal?.removeEventListener('abort', parar); rej(erro('rede', 'Sem ligação ao Google Drive.')); };
@@ -456,9 +500,22 @@ export async function enviarPrograma(raiz, app, lerFicheiro, progresso, aparelho
   await mexer(temp, { nome: nomeFinal });
   await pasta('dados', ap);
   const lista = (await listar(versoes)).filter(f => f.mimeType === PASTA && !isNaN(numV(f.name))).map(f => f.name).sort((x, y) => numV(x) - numV(y));
+  // 3.4: cada versão guarda a versão que a própria app declara; a "atual" é a mais alta declarada (não a última enviada)
+  const ajF = (await procurar('app.json', ap, false))[0];
+  let antes = null; if (ajF) { try { antes = await lerJSON(ajF.id); } catch (e) { if (e.code === 'sem_token' || e.code === 'rede') throw e; } }
+  const mapa = { ...(antes?.versoesDaApp || {}) };
+  if (antes?.versaoAtual && antes.versaoDaApp && !mapa['v' + antes.versaoAtual]) mapa['v' + antes.versaoAtual] = antes.versaoDaApp;
+  mapa[nomeFinal] = app.versaoApp || null;
+  for (const k of Object.keys(mapa)) if (!lista.includes(k)) delete mapa[k];
+  const atual = maisRecente(lista.map(numV), mapa);
+  if (antes && atual !== app.versao) {
+    // esta é uma versão antiga da app: entra na lista, mas a atual continua a ser a outra
+    await escreverJSON('app.json', ap, { ...antes, versoes: lista, versoesDaApp: mapa, versaoAtual: atual, versao: atual, atualizadoEm: new Date().toISOString() });
+    return { pasta: ap, copiados, enviados, atual };
+  }
   await escreverJSON('app.json', ap, {
     id: app.id, nome: app.nome, descricao: app.descricao || '', versao: app.versao, versaoAtual: app.versao,
-    versoes: lista, versaoDaApp: app.versaoApp || null, portalApp: app.portalApp || null,
+    versoes: lista, versaoDaApp: app.versaoApp || null, versoesDaApp: mapa, portalApp: app.portalApp || null,
     icone: app.icone ? `versoes/${nomeFinal}/icone.png` : null,
     tamanho: total,
     ficheiros: app.ficheiros.map(({ path, size, type }) => ({ path, size, type })),
@@ -466,7 +523,7 @@ export async function enviarPrograma(raiz, app, lerFicheiro, progresso, aparelho
     atualizadoEm: new Date().toISOString(),
     enviadoPor: aparelhoId || null,
   });
-  return { pasta: ap, copiados, enviados };
+  return { pasta: ap, copiados, enviados, atual: app.versao };
 }
 
 /* ---------- PIN único (guardado no Drive, protegido) ---------- */

@@ -9,7 +9,7 @@ import * as A from './armazem.js';
 import qrcode from '../vendor/qrcode.js';
 import { chaveDoAparelho } from './cifra.js';
 
-export const V = '3.3';
+export const V = '3.4';
 const VALIDADE = 5 * 60 * 1000;                       // um código de aprovação vale 5 minutos
 const LETRAS = 'ACDEFGHJKLMNPQRTUVWXY34679';          // sem letras e algarismos que se confundem (O/0, I/1, S/5, B/8…)
 const ALG = { name: 'ECDSA', namedCurve: 'P-256' };
@@ -148,10 +148,16 @@ export function qrSVG(texto, cel = 5) {
 }
 
 // Lista todos os aparelhos: fichas + estados (com a assinatura verificada contra o master device)
+// 3.4: lê as fichas todas ao mesmo tempo (antes era uma de cada vez: com muitos aparelhos demorava)
+async function emParalelo(lista, fn, n = 8) {
+  const out = new Array(lista.length); let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, lista.length) }, async () => { while (i < lista.length) { const k = i++; out[k] = await fn(lista[k], k); } }));
+  return out;
+}
 export async function listar(raiz) {
   const p = await pastaAparelhos(raiz);
   const fichs = await Drive.listar(p);
-  const chave = await lerChave(raiz);
+  const fc = fichs.filter(f => f.name === 'chave.json').sort((a, b) => (a.createdTime || '').localeCompare(b.createdTime || ''))[0];
   const porId = new Map();
   for (const f of fichs) {
     const m = f.name.match(/^(.+?)(\.estado)?\.json$/);
@@ -161,16 +167,18 @@ export async function listar(raiz) {
     if (!x[k] || (f.modifiedTime || '') > (x[k].modifiedTime || '')) x[k] = f;
     porId.set(m[1], x);
   }
+  const ler = async id => { try { return await Drive.lerJSON(id); } catch (e) { if (e.code === 'sem_token' || e.code === 'rede') throw e; return null; } };
+  const chave = fc ? await ler(fc.id) : null;
+  const todos = [...porId.values()].filter(x => x.ficha);
+  const lidos = await emParalelo(todos, async x => [await ler(x.ficha.id), x.estado ? await ler(x.estado.id) : null]);
   const out = [];
-  for (const x of porId.values()) {
-    x.fichaId = x.ficha?.id; x.estadoId = x.estado?.id;
-    if (!x.fichaId) continue;
-    let ficha = null, est = null;
-    try { ficha = await Drive.lerJSON(x.fichaId); } catch (e) { if (e.code === 'sem_token' || e.code === 'rede') throw e; continue; }
-    if (x.estadoId) { try { est = await Drive.lerJSON(x.estadoId); } catch (e) { if (e.code === 'sem_token' || e.code === 'rede') throw e; } }
+  await emParalelo(todos, async (x, k) => {
+    const [ficha, est] = lidos[k];
+    if (!ficha) return;
+    x.fichaId = x.ficha.id; x.estadoId = x.estado?.id;
     const eChave = chave?.aparelho === ficha.id;
     out.push({ ...ficha, estado: eChave ? 'aprovado' : await estadoValido(est, ficha, chave), estadoBruto: est, eChave });
-  }
+  });
   return { aparelhos: out.sort((a, b) => (b.ultimoAcesso || '').localeCompare(a.ultimoAcesso || '')), chave };
 }
 async function estadoValido(est, ficha, chave) {
@@ -218,7 +226,15 @@ export async function procurarPedido(raiz, codigo, idDoQR = null) {
 }
 export async function aprovar(raiz, alvo, { eu, ident }) { return escreverEstado(raiz, { alvo, estado: 'aprovado', nonce: alvo.pedido?.nonce, eu, ident }); }
 export async function recusar(raiz, alvo, { eu, ident }) { return escreverEstado(raiz, { alvo, estado: 'recusado', nonce: alvo.pedido?.nonce, eu, ident }); }
-export async function retirar(raiz, alvo, { eu, ident }) { return escreverEstado(raiz, { alvo, estado: 'retirado', eu, ident }); }
+// 3.4: retirar acesso tira-o logo da lista (a ficha e a chave dos dados vão para o lixo); fica só o estado "retirado",
+// assinado, para o aparelho se apagar quando voltar a abrir o Portal (e aí apaga também esse estado)
+export async function retirar(raiz, alvo, { eu, ident }) {
+  const o = await escreverEstado(raiz, { alvo, estado: 'retirado', eu, ident });
+  const p = await pastaAparelhos(raiz);
+  for (const f of await Drive.procurar(alvo.id + '.json', p, false)) await Drive.paraOLixo(f.id);
+  try { const c = await Drive.pasta('chaves', raiz); for (const f of await Drive.procurar(alvo.id + '.key', c, false)) await Drive.paraOLixo(f.id); } catch (e) {}
+  return o;
+}
 
 // Este aparelho passa a ser o master device. "manter": aparelhos que continuam aprovados (assinados de novo com a chave nova);
 // se não for indicado, ficam os que estavam aprovados. "retirarAntigo": o master device antigo perde o acesso (por exemplo, perdeu-se).

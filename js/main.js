@@ -10,13 +10,15 @@ import * as Aparelhos from './aparelhos.js';
 import * as Cifra from './cifra.js';
 import * as Correio from './correio.js';
 import * as Digital from './digital.js';
+import * as Marca from './marca.js';
 
-const VERSAO = '3.3';
-const VERSAO_PORTAL = 'Portal 3.3 · 10/12/2026';
+const VERSAO = '3.4';
+const VERSAO_PORTAL = 'Portal 3.4 · 11/12/2026';
 // Versão que cada ficheiro deve ter nesta versão do Portal (para detetar atualizações incompletas)
-const ESPERADO = { 'index.html': '3.3', 'css/portal.css': '3.3', 'js/main.js': '3.3', 'js/aparelhos.js': '3.3', 'js/cofre.js': '1.4', 'js/drive.js': '3.3', 'js/apps.js': '1.3', 'js/dados.js': '3.1', 'js/sinc.js': '3.1', 'js/loja.js': '3.1', 'js/cifra.js': '3.1', 'js/correio.js': '3.1', 'js/digital.js': '3.1', 'js/gavetabd.js': '1.5', 'js/gaveta.js': '1.5', 'sw.js': '3.3' };
+const ESPERADO = { 'index.html': '3.4', 'css/portal.css': '3.4', 'js/main.js': '3.4', 'js/aparelhos.js': '3.4', 'js/cofre.js': '1.4', 'js/drive.js': '3.4', 'js/apps.js': '3.4', 'js/dados.js': '3.1', 'js/sinc.js': '3.1', 'js/loja.js': '3.4', 'js/cifra.js': '3.4', 'js/correio.js': '3.1', 'js/digital.js': '3.1', 'js/marca.js': '3.4', 'js/gavetabd.js': '1.5', 'js/gaveta.js': '1.5', 'sw.js': '3.4' };
 // Novidades: título em inglês (máx. 40 caracteres) e descrição em português
 const NOVIDADES = [
+  { v: '3.4', data: '11/12/2026', titulo: 'Your name and logo, version queue', texto: 'Aspeto: nome do Portal e logótipo (4 formas: arco, grelha, letra, anel; cores do tema ou 5 conjuntos), iguais em todos os aparelhos e também no ícone do Portal instalado; tema Automático (segue o sistema); cor de destaque; cantos; tamanho dos cartões; ordem das apps (nome, mais usadas, últimas abertas); mostrar ou esconder a saudação; animações reduzidas. Versões das apps: cada atualização vai para o Drive, uma de cada vez e pela ordem, mesmo que juntes muitas seguidas; uma versão que já existe não é guardada outra vez; uma versão mais antiga do que a que usas fica guardada como antiga, sem passar a ser a usada; quando o Google pede para abrandar, o Portal espera e tenta outra vez. Eliminar do Drive só no master device (Definições → Este aparelho), com um aspeto mais perigoso; já não há pedidos ao master. O menu ⋯ das apps fica sem os botões vermelhos e sem "Ver no Drive" (apagar a app ou os dados: Definições → Este aparelho). Aparelhos: a lista lê-se muito mais depressa e aparece logo a última conhecida; retirar acesso tira-o logo da lista e troca a chave dos dados por trás. Opção "Ligar ao Drive sozinho" (Segurança).' },
   { v: '3.3', data: '10/12/2026', titulo: 'Master device, device fixes', texto: 'O telemóvel-chave passa a chamar-se master device (pode ser qualquer aparelho). Mudar o nome de um aparelho já funciona e mostra "A guardar…", "Guardado" ou o erro; o mesmo em passar o master device, retirar acesso e remover da lista. Os aparelhos mostram a marca e o modelo quando o browser os dá (Android), e o Windows 10 ou 11; um tablet Android em modo computador (por exemplo, OnePlus Pad) já não aparece como PC Linux. Repor este aparelho tira-o também da lista dos aparelhos; no master device, Repor fica bloqueado até passares a função a outro aparelho. No master device, os aparelhos retirados, recusados ou com pedidos caducados têm "Remover da lista". Leituras do Drive sempre frescas e sem ficheiros repetidos.' },
   { v: '3.2', data: '10/12/2026', titulo: 'Tidier settings, simpler PIN screen', texto: 'Definições mais arrumadas: Aspeto, Transferências, Este aparelho (com os Aparelhos), Segurança (com o Google Drive, a palavra-passe de eliminação, a impressão digital e a cifra e recuperação), Histórico e Sobre. Textos mais curtos. A palavra-passe de eliminação mostra só Criar ou Mudar, conforme já exista. O código de recuperação escreve-se com o travessão posto sozinho e no máximo 24 letras. Ecrã do PIN mais simples: logótipo maior, sem o botão ✓ (entra sozinho quando o PIN está completo), ⌫ à direita e a impressão digital à esquerda. O nome do Portal pode mudar no config.js (para um segundo Portal noutra conta).' },
   { v: '3.1', data: '09/12/2026', titulo: 'Fingerprint, recovery email, fixes', texto: 'Impressão digital (fase 7): em Definições → Segurança ligas a entrada com a impressão digital (ou o rosto), só nesse aparelho; no ecrã do PIN o Portal pede-a logo e o PIN continua a funcionar. Email de recuperação escondido: definido no telemóvel-chave, com o código de recuperação, fica cifrado no Drive e não aparece em lado nenhum; se te esqueceres do PIN, da palavra-passe de eliminação ou do código, o Portal envia para lá um código de 6 algarismos pelo teu Gmail (vale 10 minutos). Cifra mais segura: só o telemóvel-chave a liga ou desliga, uma app de cada vez, com borda vermelha enquanto os registos vão para o Drive e verde quando está tudo enviado; desligar pede o código de recuperação; criar um código novo por cima pede o atual (ou um código por email). Corrigidas as linhas repetidas na lista da cifra. Tamanho da letra só no Portal (as apps ficam como são) e sem encolher o ecrã. Logótipo em grafite e lima e tema novo Grafite.' },
@@ -50,7 +52,11 @@ const NOVIDADES = [
 const CFG = window.PORTAL_CONFIG || {};
 // Nome mostrado (para ter um segundo Portal noutra conta, com outro nome): config.js → nome: "…" (3.2)
 const NOME = String(CFG.nome || 'Portal').slice(0, 30);
-if (NOME !== 'Portal') { document.title = NOME; for (const el of document.querySelectorAll('.marca span, #ecra-bloqueio h1')) el.textContent = NOME; }
+// 3.4: nome e logótipo escolhidos em Definições → Aspeto (o nome do config.js fica como nome de origem)
+let MARCA = Marca.lerLocal();
+const temaAtual = () => document.documentElement.dataset.tema || 'original';
+function aplicarMarca() { return Marca.aplicar(MARCA, temaAtual(), NOME); }
+aplicarMarca();
 // Instalado como app (PC ou Android) ou aberto no browser? No browser, as apps só abrem com internet.
 const instalado = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true;
 const $ = s => document.querySelector(s);
@@ -94,6 +100,7 @@ function mostrar(id) {
 }
 // Início: saudação, data e resumo
 function desenharOla() {
+  $('.ola').hidden = AJ.saudacao === false;
   const h = new Date().getHours();
   $('#ola-titulo').textContent = h < 6 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite';
   const data = new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -185,23 +192,148 @@ async function versoesFicheiros() {
     'js/cifra.js': Cifra.V || '?',
     'js/correio.js': Correio.V || '?',
     'js/digital.js': Digital.V || '?',
+    'js/marca.js': Marca.V || '?',
     'js/gavetabd.js': self.GavetaBD?.V || '?',
     'js/gaveta.js': await versaoDoTexto('/js/gaveta.js'),
     'sw.js': await versaoSW(),
   };
 }
 
+/* ================= ajustes deste aparelho (3.4) ================= */
+const AJ_PADRAO = { acento: 'tema', cantos: 'normais', cartoes: 'medios', ordem: 'nome', saudacao: true, anim: 'normais' };
+let AJ = (() => { try { return { ...AJ_PADRAO, ...(JSON.parse(localStorage.getItem('portal:ajustes') || 'null') || {}) }; } catch (e) { return { ...AJ_PADRAO }; } })();
+// cor de destaque: [tema claro, tema escuro]
+const ACENTOS = { coral: ['Coral', '#d9572f', '#ff8f73'], lima: ['Lima', '#4d7c0f', '#b9e769'], azul: ['Azul', '#2c4bd1', '#9db2ff'],
+  violeta: ['Violeta', '#5b3fd1', '#b9a8ff'], verde: ['Verde', '#1f6f5c', '#7fd1b9'], ambar: ['Âmbar', '#b45309', '#f2b45a'] };
+function aplicarAjustes() {
+  const r = document.documentElement;
+  r.dataset.cantos = AJ.cantos; r.dataset.cartoes = AJ.cartoes; r.dataset.anim = AJ.anim;
+  const a = ACENTOS[AJ.acento];
+  if (a) {
+    const esc = r.dataset.tema === 'escuro', c = esc ? a[2] : a[1];
+    r.style.setProperty('--acento', c); r.style.setProperty('--acento-tinta', esc ? '#0b0b0b' : '#ffffff');
+    r.style.setProperty('--acento-suave', `color-mix(in srgb, ${c} ${esc ? 20 : 13}%, var(--cartao))`);
+  } else for (const v of ['--acento', '--acento-tinta', '--acento-suave']) r.style.removeProperty(v);
+}
+function guardarAjuste(k, v) {
+  AJ[k] = v;
+  try { localStorage.setItem('portal:ajustes', JSON.stringify(AJ)); } catch (e) {}
+  aplicarAjustes(); desenharAjustes();
+  if (k === 'ordem' && E.desbloqueado) atualizarApps();
+  if (k === 'saudacao') desenharOla();
+}
+// Ordem das apps no início: nome, mais usadas ou últimas abertas (contas guardadas neste aparelho)
+function usos() { try { return JSON.parse(localStorage.getItem('portal:usos') || '{}') || {}; } catch (e) { return {}; } }
+function contarUso(id) { const u = usos(); u[id] = { n: (u[id]?.n || 0) + 1, t: Date.now() }; try { localStorage.setItem('portal:usos', JSON.stringify(u)); } catch (e) {} }
+function ordenarApps(lista) {
+  if (AJ.ordem === 'nome') return lista;
+  const u = usos(), k = AJ.ordem === 'usadas' ? 'n' : 't';
+  return [...lista].sort((a, b) => (u[b.id]?.[k] || 0) - (u[a.id]?.[k] || 0) || a.nome.localeCompare(b.nome, 'pt'));
+}
+
 /* ================= tema ================= */
 const COR_TEMA = { original: '#f5f6f8', grafite: '#f4f4f2', claro: '#ffffff', escuro: '#000000' };
+const escuroSistema = matchMedia('(prefers-color-scheme: dark)');
+function temaEscolhido() { try { return localStorage.getItem('portal:tema') || 'original'; } catch (e) { return 'original'; } }
 function aplicarTema(t) {
-  if (!COR_TEMA[t]) t = 'original';
-  document.documentElement.dataset.tema = t;
+  if (t !== 'auto' && !COR_TEMA[t]) t = 'original';
+  // 3.4: "Automático" segue o sistema (claro de dia → Original; escuro → Escuro)
+  const real = t === 'auto' ? (escuroSistema.matches ? 'escuro' : 'original') : t;
+  const mudou = document.documentElement.dataset.tema !== real;
+  document.documentElement.dataset.tema = real;
   try { localStorage.setItem('portal:tema', t); } catch (e) {}
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', COR_TEMA[t]);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', COR_TEMA[real]);
   $$('.tema-op').forEach(b => b.classList.toggle('ativo', b.dataset.temaOp === t));
+  aplicarAjustes();
+  if (MARCA.cores === 'tema') { aplicarMarca(); if (mudou) gerarIconesMarca(); }
 }
-aplicarTema(document.documentElement.dataset.tema);
-$$('.tema-op').forEach(b => b.onclick = () => { aplicarTema(b.dataset.temaOp); registar('info', 'Tema mudado para ' + b.querySelector('b').textContent + '.'); });
+escuroSistema.addEventListener?.('change', () => { if (temaEscolhido() === 'auto') aplicarTema('auto'); });
+aplicarTema(temaEscolhido());
+$$('.tema-op').forEach(b => b.onclick = () => { aplicarTema(b.dataset.temaOp); desenharMarca(); registar('info', 'Tema mudado para ' + b.querySelector('b').textContent + '.'); });
+
+/* ================= nome e logótipo (3.4; iguais em todos os aparelhos: Portal/marca.json no Drive) ================= */
+function gerarIconesMarca() {
+  const assin = JSON.stringify([MARCA.nome, MARCA.forma, MARCA.cores, MARCA.cores === 'tema' ? temaAtual() : '', NOME]);
+  let antes = null; try { antes = localStorage.getItem('portal:marca-icones'); } catch (e) {}
+  if (antes === assin) return;
+  if (!antes && !MARCA.nome && MARCA.forma === 'arco' && MARCA.cores === 'grafite' && NOME === 'Portal') return;   // o de origem
+  Marca.gerarIcones(MARCA, temaAtual(), NOME)
+    .then(() => { try { localStorage.setItem('portal:marca-icones', assin); } catch (e) {} })
+    .catch(e => registar('aviso', 'Não consegui preparar o ícone do Portal instalado: ' + e.message));
+}
+async function enviarMarca() {
+  if (!E.online || !Drive.temToken() || !E.raiz) { MARCA.porEnviar = true; Marca.guardarLocal(MARCA); return false; }
+  try {
+    const { porEnviar, ...m } = MARCA;
+    await Drive.escreverJSON('marca.json', await garantirRaiz(), m);
+    delete MARCA.porEnviar; Marca.guardarLocal(MARCA);
+    return true;
+  } catch (e) { MARCA.porEnviar = true; Marca.guardarLocal(MARCA); if (e.code !== 'rede' && e.code !== 'sem_token') registar('aviso', 'Nome e logótipo: ' + e.message); return false; }
+}
+async function receberMarca(raiz) {
+  if (Date.now() - (E.marcaVistaEm || 0) < 600000) return;
+  E.marcaVistaEm = Date.now();
+  if (MARCA.porEnviar) { await enviarMarca(); return; }
+  const f = (await Drive.procurar('marca.json', raiz, false))[0];
+  if (!f) return;
+  const m = await Drive.lerJSON(f.id);
+  if ((m.em || 0) <= (MARCA.em || 0)) return;
+  MARCA = { ...Marca.PADRAO, ...m };
+  Marca.guardarLocal(MARCA); aplicarMarca(); gerarIconesMarca();
+  if ($('#dlg-def').open && E.secAtual === 'aspeto') desenharMarca();
+  registar('info', `Nome e logótipo do Portal atualizados noutro aparelho: "${MARCA.nome || NOME}".`);
+}
+async function mudarMarca(mud, texto) {
+  MARCA = { ...MARCA, ...mud, em: Date.now() };
+  Marca.guardarLocal(MARCA); aplicarMarca(); desenharMarca(); gerarIconesMarca();
+  const est = $('#as-estado');
+  est.textContent = 'A guardar no Drive…';
+  const ok = await enviarMarca();
+  est.textContent = ok ? 'Guardado. Os outros aparelhos mudam quando sincronizarem.' : 'Guardado neste aparelho; vai para o Drive quando houver ligação.';
+  registar('info', texto);
+}
+function desenharMarca() {
+  const nome = MARCA.nome || NOME;
+  if (document.activeElement !== $('#as-nome')) $('#as-nome').value = nome;
+  $('#as-nome').placeholder = NOME;
+  const t = temaAtual();
+  const fz = $('#as-formas'); fz.textContent = '';
+  for (const f of Marca.FORMAS) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'logo-op' + (MARCA.forma === f.id ? ' ativo' : '');
+    b.innerHTML = `<img alt="" src="${Marca.dataURL(Marca.svg({ forma: f.id, cores: Marca.cores(MARCA.cores, t), nome }))}"><span>${f.nome}</span>`;
+    b.onclick = () => mudarMarca({ forma: f.id }, `Logótipo: forma "${f.nome}".`);
+    fz.appendChild(b);
+  }
+  const cz = $('#as-cores'); cz.textContent = '';
+  for (const p of Marca.PALETAS) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'logo-op' + (MARCA.cores === p.id ? ' ativo' : '');
+    b.innerHTML = `<img alt="" src="${Marca.dataURL(Marca.svg({ forma: MARCA.forma, cores: Marca.cores(p.id, t), nome }))}"><span>${p.nome}</span>`;
+    b.onclick = () => mudarMarca({ cores: p.id }, `Logótipo: cores "${p.nome}".`);
+    cz.appendChild(b);
+  }
+}
+$('#as-nome-ok').onclick = () => {
+  const v = $('#as-nome').value.trim().slice(0, 30);
+  mudarMarca({ nome: v === NOME ? '' : v }, `Nome do Portal: "${v || NOME}".`);
+};
+$('#as-nome').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('#as-nome-ok').click(); } });
+function desenharAjustes() {
+  const ac = $('#as-acento'); ac.textContent = '';
+  for (const [id, [nome, claro, escuro]] of [['tema', ['Do tema', null, null]], ...Object.entries(ACENTOS)]) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cor-op' + (AJ.acento === id ? ' ativo' : '');
+    const cor = document.documentElement.dataset.tema === 'escuro' ? escuro : claro;
+    b.innerHTML = `<i style="background:${cor || 'var(--acento)'}${cor ? '' : ';outline:2px dashed var(--borda-forte)'}"></i><span>${nome}</span>`;
+    b.onclick = () => { guardarAjuste('acento', id); registar('info', 'Cor de destaque: ' + nome + '.'); };
+    ac.appendChild(b);
+  }
+  for (const g of $$('[data-aj]')) for (const b of g.querySelectorAll('button')) {
+    b.classList.toggle('ativo', String(AJ[g.dataset.aj]) === b.dataset.v);
+    b.onclick = () => { guardarAjuste(g.dataset.aj, b.dataset.v); registar('info', `Aspeto: ${g.dataset.nome || g.dataset.aj} → ${b.textContent}.`); };
+  }
+  $('#as-saudacao').checked = AJ.saudacao !== false;
+}
+$('#as-saudacao').onchange = e => guardarAjuste('saudacao', e.target.checked);
+gerarIconesMarca();
 
 /* ================= ligação à internet (testada a sério) ================= */
 // O browser às vezes diz "online" sem haver internet (por exemplo, com o Wi-Fi desligado mas outra placa de rede ativa).
@@ -676,7 +808,7 @@ async function verificarAparelho() {
       r = await Aparelhos.estadoDeste(raiz, { id: E.aparelho, ident: E.ident });
     }
     E.chave = r.chave; E.souChave = !!r.souChave; E.estadoAparelho = r;
-    if (r.estado === 'aprovado' || r.estado === 'livre') await cuidarDasChaves(raiz);
+    if (r.estado === 'aprovado' || r.estado === 'livre') { await cuidarDasChaves(raiz); receberMarca(raiz).catch(() => {}); }
     const antes = E.aprovacao;
     E.aprovacao = r.estado;
     await A.conf.set('aprovacao', { estado: r.estado, em: Date.now(), souChave: !!r.souChave });
@@ -758,6 +890,8 @@ async function aparelhoRetirado() {
   E.transfApp = null; E.pendentes = 0;
   if (E.appAberta) fecharApp();
   for (const d of $$('dialog[open]')) { try { d.close(); } catch (e) {} }
+  // 3.4: sai também da lista do Drive (a ficha e o estado "retirado")
+  try { if (E.raiz && Drive.temToken()) await Aparelhos.tirarDaLista(E.raiz, E.aparelho); } catch (e) {}
   await reporTudo();
   // recomeça do zero (nada do que estava a correr continua); o aviso aparece por cima da configuração inicial
   try { sessionStorage.setItem('portal:retirado', '1'); } catch (e) {}
@@ -783,9 +917,9 @@ async function cuidarDasChaves(raiz) {
     if (E.souChave && E.molho && !E.convertendo && (await A.conf.get('conversao'))) setTimeout(converterApp, 0);
   } catch (e) { if (e.code !== 'sem_token' && e.code !== 'rede') registar('aviso', 'Chaves da cifra: ' + e.message); }
 }
-async function distribuirChaves(raiz, forcar = false) {
+async function distribuirChaves(raiz, forcar = false, conhecidos = null) {
   E.chavesDistribuidasEm = Date.now();
-  const { aparelhos } = await Aparelhos.listar(raiz);
+  const { aparelhos } = conhecidos ? { aparelhos: conhecidos } : await Aparelhos.listar(raiz);
   const aprovados = aparelhos.filter(a => (a.estado === 'aprovado' || a.eChave) && a.chaveCifra);
   const assin = E.molho.versao + '|' + aprovados.map(a => a.id + ':' + a.chaveCifra.x).sort().join(',');
   if (!forcar && assin === await A.conf.get('distribuido')) return;
@@ -794,10 +928,10 @@ async function distribuirChaves(raiz, forcar = false) {
   registar('info', `Chave dos dados (versão ${E.molho.versao}) entregue a ${n} aparelho(s) aprovado(s).`);
 }
 // Retirar acesso ou master device perdido: chave dos dados nova (os registos novos já não se leem no aparelho retirado)
-async function rodarChaveDados(raiz) {
+async function rodarChaveDados(raiz, conhecidos = null) {
   if (!E.molho) return;
   E.molho = Cifra.rodarMolho(E.molho); await Cifra.guardarMolho(E.molho);
-  await distribuirChaves(raiz, true);
+  await distribuirChaves(raiz, true, conhecidos);
   registar('aviso', `Chave dos dados trocada (versão ${E.molho.versao}).`);
 }
 // Definições → Cifra e recuperação. Só o master device liga ou desliga a cifra, uma app de cada vez.
@@ -1163,12 +1297,22 @@ async function desenharAparelhos() {
   const info = $('#ap-info'), ul = $('#ap-lista');
   $('#ap-nome-form').hidden = true; $('#ap-passar-form').hidden = true;
   if (!E.online || !Drive.temToken()) { info.textContent = 'Para ver os aparelhos é preciso internet e ligar ao Drive.'; ul.textContent = ''; for (const b of ['#ap-aprovar', '#ap-tornar', '#ap-passar']) $(b).hidden = true; return; }
-  info.textContent = 'A ler os aparelhos no Drive…';
+  // 3.4: mostra logo a última lista conhecida e atualiza-a por baixo
+  if (APS && !desenhandoAps) { desenhandoAps = true; try { pintarAparelhos(); } finally { desenhandoAps = false; } info.textContent += ' A atualizar…'; }
+  else info.textContent = 'A ler os aparelhos no Drive…';
+  const g = ++apsGeracao;
   try {
     const raiz = await garantirRaiz();
-    await Aparelhos.registarEste(raiz, { id: E.aparelho, ident: E.ident, desc: E.desc }); E.registadoEm = Date.now();
-    APS = await Aparelhos.listar(raiz);
+    if (!E.registadoEm || Date.now() - E.registadoEm > 120000) { await Aparelhos.registarEste(raiz, { id: E.aparelho, ident: E.ident, desc: E.desc }); E.registadoEm = Date.now(); }
+    const novo = await Aparelhos.listar(raiz);
+    if (g !== apsGeracao) return;
+    APS = novo;
   } catch (e) { info.textContent = 'Não consegui ler os aparelhos: ' + e.message; tratarErroDrive(e); return; }
+  pintarAparelhos();
+}
+let desenhandoAps = false, apsGeracao = 0;
+function pintarAparelhos() {
+  const info = $('#ap-info'), ul = $('#ap-lista');
   const chave = APS.chave, eu = APS.aparelhos.find(a => a.id === E.aparelho);
   E.chave = chave; E.souChave = !!chave && chave.aparelho === E.aparelho; guardarSouMaster();
   info.innerHTML = !chave
@@ -1180,6 +1324,7 @@ async function desenharAparelhos() {
   $('#ap-passar').hidden = !E.souChave;
   $('#ap-tornar').hidden = E.souChave;
   $('#ap-tornar').textContent = chave ? 'O master device perdeu-se? Tornar este o master device…' : 'Tornar este aparelho o master device…';
+  desenharEliminarDrive();
   ul.textContent = '';
   const NOMES = { aprovado: ['Aprovado', 'ok'], livre: ['Entra (ainda sem master device)', ''], pendente: ['À espera de aprovação', 'pend'], recusado: ['Recusado', 'ret'], retirado: ['Acesso retirado', 'ret'] };
   for (const a of APS.aparelhos) {
@@ -1269,15 +1414,17 @@ $('#ap-passar-ok').onclick = async () => {
   } catch (e) { tratarErroDrive(e); }
 };
 async function retirarAparelho(a, botao) {
-  if (!(await confirmar(`Retirar o acesso a “${a.nome}”?`, 'Esse aparelho deixa de entrar no Portal e apaga o que lá tinha guardado (o Google Drive fica como está). Para voltar a entrar, tem de pedir aprovação outra vez.', { sim: 'Retirar acesso', perigo: true }))) return;
+  if (!(await confirmar(`Retirar o acesso a “${a.nome}”?`, 'Esse aparelho deixa de entrar no Portal, sai da lista e apaga o que lá tinha guardado quando o voltar a abrir (o Google Drive fica como está). Para voltar a entrar, tem de pedir aprovação outra vez.', { sim: 'Retirar acesso', perigo: true }))) return;
   try {
-    await aTrabalhar(botao, 'A retirar…', async () => {
-      await Aparelhos.retirar(await garantirRaiz(), a, { eu: E.aparelho, ident: E.ident });
-      registar('aviso', `Acesso retirado a "${a.nome}".`);
-      await rodarChaveDados(await garantirRaiz());   // fase 6: os registos novos já não se leem nesse aparelho
-    });
-    aviso(`Acesso retirado a “${a.nome}”. Já o podes remover da lista.`, { registo: false, ms: 7000 });
-    desenharAparelhos();
+    const raiz = await garantirRaiz();
+    await aTrabalhar(botao, 'A retirar…', () => Aparelhos.retirar(raiz, a, { eu: E.aparelho, ident: E.ident }));
+    registar('aviso', `Acesso retirado a "${a.nome}".`);
+    // 3.4: sai logo da lista; a chave dos dados troca-se a seguir, sem prender o ecrã
+    if (APS) APS.aparelhos = APS.aparelhos.filter(x => x.id !== a.id);
+    botao?.closest('li')?.remove();
+    aviso(`Acesso retirado a “${a.nome}”. A trocar a chave dos dados…`, { registo: false });
+    const restantes = (APS?.aparelhos || []).filter(x => x.id !== a.id);
+    rodarChaveDados(raiz, restantes).then(() => aviso('Chave dos dados trocada.', { registo: false })).catch(e => tratarErroDrive(e));
   } catch (e) { tratarErroDrive(e); }
 }
 // 3.3: tirar da lista um aparelho que já não entra (retirado, recusado, pedido caducado)
@@ -1441,30 +1588,13 @@ $('#apv-recusar').onclick = async () => {
   $('#dlg-aprovar').close();
   if ($('#dlg-def').open && E.secAtual === 'aparelho') desenharAparelhos();
 };
-// No master device: pedidos de outros aparelhos (eliminar uma app de vez)
-let aVerPedidos = false;
+// 3.4: já não há pedidos para eliminar apps (só o master device elimina). O master limpa os pedidos antigos que lá ficaram.
+let pedidosLimpos = false;
 async function verPedidosChave() {
-  if (!E.souChave || aVerPedidos || Date.now() - (E.pedidosVistosEm || 0) < 60000) return;
-  aVerPedidos = true; E.pedidosVistosEm = Date.now();
-  try {
-    const raiz = await garantirRaiz();
-    for (const p of await Aparelhos.pedidosPendentes(raiz)) {
-      if (p.tipo !== 'eliminar' || E.perguntados.has('pedido:' + p.ficheiro)) continue;
-      E.perguntados.add('pedido:' + p.ficheiro);
-      const ok = await confirmar(`Eliminar de vez “${p.nome}”?`, `O aparelho “${p.porNome || p.por}” pediu para eliminar esta app de vez: de todos os aparelhos e do Drive (fica 30 dias no lixo do Drive).`, { sim: 'Eliminar de vez', nao: 'Recusar', perigo: true });
-      if (ok) {
-        const noDrive = await Loja.eliminarDoDrive(raiz, p.app);
-        const local = E.apps.find(a => a.id === p.app);
-        if (local) await apagarLocal(local, 'eliminada de vez (pedido aprovado no master device)');
-        E.loja = E.loja.filter(x => x.id !== p.app);
-        registar('aviso', `App "${p.nome}" eliminada de vez, a pedido de "${p.porNome || p.por}"${noDrive ? ' (lixo do Drive, 30 dias)' : ''}.`);
-        historicoTransf({ dir: 'up', o: `${p.nome}: eliminada de vez (pedido de ${p.porNome || p.por})`, bytes: 0, ms: 0, ok: true });
-        await atualizarApps();
-      } else registar('info', `Pedido para eliminar "${p.nome}" recusado.`);
-      await Aparelhos.fecharPedido(p.ficheiro);
-    }
-  } catch (e) { if (e.code !== 'sem_token' && e.code !== 'rede') registar('aviso', 'Não consegui ver os pedidos: ' + e.message); }
-  finally { aVerPedidos = false; }
+  if (!E.souChave || pedidosLimpos) return;
+  pedidosLimpos = true;
+  try { for (const p of await Aparelhos.pedidosPendentes(await garantirRaiz())) await Aparelhos.fecharPedido(p.ficheiro); }
+  catch (e) { pedidosLimpos = false; }
 }
 
 async function entrarNoInicio() {
@@ -1485,7 +1615,7 @@ async function contarPendentes() {
   return fila;
 }
 async function atualizarApps() {
-  E.apps = await Apps.listar();
+  E.apps = ordenarApps(await Apps.listar());
   const fila = await contarPendentes();
   const pend = new Set(fila.map(x => x.valor.id));
   const g = $('#grelha'); g.textContent = '';
@@ -1806,6 +1936,27 @@ async function ligarGoogle() {
     return false;
   } finally { atualizarEstado(); }
 }
+// 3.4: "Ligar ao Drive sozinho": quando o acesso acaba, volta a ligar no toque seguinte (o Google só abre a janela a partir de um toque)
+let autoDriveEm = 0, autoDriveA = false;
+A.conf.get('driveAuto').then(v => { E.driveAuto = !!v; }).catch(() => {});
+$('#d-drive-auto').onchange = async e => {
+  E.driveAuto = e.target.checked; await A.conf.set('driveAuto', e.target.checked);
+  registar('info', e.target.checked ? 'Ligar ao Drive sozinho: ligado.' : 'Ligar ao Drive sozinho: desligado.');
+};
+document.addEventListener('click', async ev => {
+  if (autoDriveA || !E.desbloqueado || !E.online || !CFG.googleClientId || !E.raiz || Drive.temToken()) return;
+  if (Date.now() - autoDriveEm < 60000 || !$('#ecra-config').hidden) return;
+  if (ev.target.closest?.('#d-ligar, #d-desligar, #btn-config-google')) return;
+  if (!E.driveAuto) return;
+  autoDriveA = true; autoDriveEm = Date.now();
+  try {
+    const tk = await Drive.pedirToken(CFG.googleClientId, E.email);
+    await A.conf.set('token', tk);
+    registar('info', 'Ligado ao Drive sozinho.');
+    atualizarEstado(); processarFila();
+  } catch (e) { registar('aviso', 'Não consegui ligar ao Drive sozinho: ' + e.message); }
+  finally { autoDriveA = false; }
+}, true);
 async function garantirRaiz(verificar = false) {
   if (E.raiz && !verificar) return E.raiz;
   if (E.raiz && await Drive.existe(E.raiz)) return E.raiz;
@@ -1833,6 +1984,8 @@ async function processarFila(manual = false) {
     { const r = await receberDados(); if (r === false) falhou = true; else if (r) mudou = true; }
     if (falhou) return;
     await verLoja(manual).catch(() => {});
+    // 3.4: as versões vão uma de cada vez, pela ordem (de cada app, da mais antiga para a mais recente)
+    fila.sort((a, b) => (a.valor.tipo === 'programa') - (b.valor.tipo === 'programa') || String(a.valor.id).localeCompare(String(b.valor.id)) || (a.valor.versao || 0) - (b.valor.versao || 0));
     for (const { chave, valor } of fila) {
       if (E.pausado) break;
       E.controlo = new AbortController();
@@ -1840,17 +1993,21 @@ async function processarFila(manual = false) {
         const raiz = await garantirRaiz();
         const app = await Apps.obter(valor.id);
         if (valor.tipo === 'programa') {
-          if (!app || app.versao !== valor.versao) { await apagarDaFilaSe(chave, valor); continue; }
-          E.aEnviar = { id: app.id, nome: app.nome, feito: 0, total: app.tamanho, inicio: Date.now() };
-          registar('info', `A enviar "${app.nome}" (versão ${app.versao}) para o Drive.`);
+          // a versão a enviar: a fotografia guardada na fila (3.4) ou, nas entradas antigas, a versão ativa
+          const prog = valor.meta ? { ...valor.meta, versao: valor.versao } : app;
+          if (!prog || (!valor.meta && app.versao !== valor.versao)) { await apagarDaFilaSe(chave, valor); continue; }
+          if (!app && !valor.meta) { await A.apagar('fila', chave); continue; }
+          E.aEnviar = { id: prog.id, versao: prog.versao, nome: prog.nome, feito: 0, total: prog.tamanho, inicio: Date.now() };
+          registar('info', `A enviar "${prog.nome}" (versão ${prog.versao}) para o Drive.`);
           atualizarEstado();
-          const r = await Drive.enviarPrograma(raiz, app, c => Apps.lerFicheiro(app, c),
+          const r = await Drive.enviarPrograma(raiz, prog, c => Apps.lerFicheiro(prog, c),
             (feito, total) => { if (!E.aEnviar) return; E.aEnviar.feito = feito; E.aEnviar.total = total; atualizarEstado(); }, E.aparelho, E.controlo.signal);
-          const atual = await Apps.obter(app.id);
-          if (atual) { atual.drive = { pasta: r.pasta, versao: app.versao, em: Date.now() }; atual.arrumado = true; delete atual.naoEnviado; await Apps.guardarMeta(atual); }
+          const atual = await Apps.obter(prog.id);
+          if (atual && atual.versao === prog.versao) { atual.drive = { pasta: r.pasta, versao: prog.versao, em: Date.now() }; atual.arrumado = true; delete atual.naoEnviado; await Apps.guardarMeta(atual); }
+          else if (atual) { if (!atual.drive) { atual.drive = { pasta: r.pasta, versao: r.atual, em: Date.now() }; await Apps.guardarMeta(atual); } await caches.delete(Apps.nomeCacheDe(prog)); }
           await apagarDaFilaSe(chave, valor);
-          registar('info', `"${app.nome}" (versão ${app.versao}) enviada para o Drive: ${r.enviados} ficheiro(s) enviado(s), ${r.copiados} copiado(s) da versão anterior.`);
-          historicoTransf({ dir: 'up', o: `${app.nome}: programa, versão ${app.versao} (${r.enviados} enviados, ${r.copiados} copiados no Drive)`, bytes: app.tamanho, ms: Date.now() - E.aEnviar.inicio, ok: true });
+          registar('info', `"${prog.nome}" (versão ${prog.versao}${prog.versaoApp ? ', ' + prog.versaoApp + ' da app' : ''}) enviada para o Drive: ${r.enviados} ficheiro(s) enviado(s), ${r.copiados} copiado(s) da versão anterior.`);
+          historicoTransf({ dir: 'up', o: `${prog.nome}: programa, versão ${prog.versao}${prog.versaoApp ? ' (' + prog.versaoApp + ')' : ''} (${r.enviados} enviados, ${r.copiados} copiados no Drive)`, bytes: prog.tamanho, ms: Date.now() - E.aEnviar.inicio, ok: true });
           enviadas++; mudou = true;
         } else if (valor.tipo === 'meta') {
           if (app) await Drive.atualizarAppJson(raiz, app);
@@ -1862,7 +2019,7 @@ async function processarFila(manual = false) {
         if (e.code === 'versao_existe') {
           // outro aparelho já enviou uma versão com este número: esta passa a ser a seguinte (nada é escrito por cima)
           E.aEnviar = null; E.controlo = null;
-          try { const novo = await renumerar(valor.id); registar('aviso', `${e.message} Esta passou a ser a versão ${novo}.`); mudou = true; continue; }
+          try { const novo = await renumerar(valor.id, chave, valor); registar('aviso', `${e.message} Esta passou a ser a versão ${novo}.`); mudou = true; continue; }
           catch (x) { tratarErroDrive(x); falhou = true; break; }
         }
         falhou = true;
@@ -2038,16 +2195,21 @@ try {
   };
 } catch (e) {}
 // Uma versão local que colide com uma que já está no Drive passa a ser a seguinte à mais alta do Drive
-async function renumerar(id) {
+async function renumerar(id, chave, valor) {
   E.loja = await Loja.listar(await garantirRaiz()); E.lojaEm = Date.now();
   const app = await Apps.obter(id);
   const d = E.loja.find(x => x.id === id);
-  const novo = Math.max(app.versao, ...(d ? d.versoes : [0])) + 1;
-  const velho = await caches.open(`app:${id}:v${app.versao}`), nova = await caches.open(`app:${id}:v${novo}`);
+  const naFila = await Apps.versoesNaFila(id);
+  const velhoN = valor?.versao ?? app.versao;
+  const novo = Math.max(velhoN, app?.versao || 0, ...naFila.map(f => f.versao), ...(d ? d.versoes : [0])) + 1;
+  const soFila = !!valor?.meta?.soFila;
+  const nV = Apps.nomeCacheDe({ id, versao: velhoN, soFila }), nN = Apps.nomeCacheDe({ id, versao: novo, soFila });
+  const velho = await caches.open(nV), nova = await caches.open(nN);
   for (const req of await velho.keys()) await nova.put(req, await velho.match(req));
-  await caches.delete(`app:${id}:v${app.versao}`);
-  app.versao = novo; await Apps.guardarMeta(app);
-  await A.gravar('fila', 'programa:' + id, { tipo: 'programa', id, versao: novo, em: Date.now() });
+  await caches.delete(nV);
+  if (app && app.versao === velhoN) { app.versao = novo; await Apps.guardarMeta(app); }
+  if (chave) await A.apagar('fila', chave);
+  await A.gravar('fila', Apps.chaveFila(id, novo), { ...(valor || { tipo: 'programa', id }), versao: novo, ...(valor?.meta ? { meta: { ...valor.meta, versao: novo } } : {}), em: Date.now() });
   return novo;
 }
 // Formato antigo no Drive (pasta "programa") → versoes/v<N>. Faz-se uma vez por app.
@@ -2142,7 +2304,8 @@ async function desenharTransf() {
     const app = E.apps.find(a => a.id === valor.id);
     const li = document.createElement('li');
     const s = document.createElement('span');
-    s.textContent = `${app?.nome || valor.id} — ${valor.tipo === 'meta' ? 'nome e descrição' : 'programa, versão ' + valor.versao}${E.aEnviar?.id === valor.id && valor.tipo === 'programa' ? ' (a enviar)' : ''}`;
+    const dec = valor.meta?.versaoApp ? ` (${valor.meta.versaoApp})` : '';
+    s.textContent = `${app?.nome || valor.meta?.nome || valor.id} — ${valor.tipo === 'meta' ? 'nome e descrição' : 'programa, versão ' + valor.versao + dec}${E.aEnviar?.id === valor.id && valor.tipo === 'programa' && E.aEnviar?.versao === valor.versao ? ' (a enviar)' : ''}`;
     const b = document.createElement('button'); b.className = 'btn pequeno texto perigo'; b.type = 'button'; b.textContent = 'Cancelar';
     b.onclick = () => cancelarEnvio(chave, valor, app);
     li.append(s, b); ul.appendChild(li);
@@ -2166,7 +2329,8 @@ async function cancelarEnvio(chave, valor, app) {
   if (!ok) return;
   if (E.aEnviar?.id === valor.id) E.controlo?.abort();
   await A.apagar('fila', chave);
-  if (app && valor.tipo === 'programa') { app.naoEnviado = true; await Apps.guardarMeta(app); }
+  if (app && valor.tipo === 'programa' && app.versao !== valor.versao) await caches.delete(Apps.nomeCacheDe(valor.meta || { id: valor.id, versao: valor.versao }));   // uma versão antiga que só ia para o Drive
+  else if (app && valor.tipo === 'programa') { app.naoEnviado = true; await Apps.guardarMeta(app); }
   registar('aviso', `Envio de "${app?.nome || valor.id}" cancelado; fica só neste aparelho.`);
   await atualizarApps(); desenharTransf();
 }
@@ -2188,6 +2352,7 @@ function abrirApp(id, { historico = true } = {}) {
   verificarSeNecessario(15000);
   const app = E.apps.find(a => a.id === id);
   if (!app) { aviso('Essa app não está neste aparelho.', { erro: true }); if (location.hash) history.replaceState(null, '', '/'); return; }
+  contarUso(id);
   if (!instalado() && !E.online) { aviso('No browser, as apps só abrem com internet. Para usar sem internet, instala o Portal.', { erro: true }); if (location.hash) history.replaceState(null, '', '/'); return; }
   // no browser, os dados vêm do Drive: espera que cheguem antes de abrir a app
   if (!instalado() && !E.dadosProntos) { esperarDados(id, historico); return; }
@@ -2259,14 +2424,11 @@ async function menuApp(app) {
   appMenu = app;
   iconeEl(app, $('#m-icone'));
   $('#m-nome').textContent = app.nome;
-  const pend = !!(await A.ler('fila', 'programa:' + app.id));
+  const pend = (await Apps.versoesNaFila(app.id)).length > 0;
   $('#m-info').textContent = `versão ${app.versao}${app.versaoApp ? ' (' + app.versaoApp + ')' : ''} · ${tam(app.tamanho)} · ${app.ficheiros.length} ficheiro${app.ficheiros.length === 1 ? '' : 's'}${pend ? ' · por enviar' : app.naoEnviado ? ' · só neste aparelho' : app.drive ? ' · no Drive' : ''}`;
   $('#m-desc').textContent = app.descricao || '';
   $('#m-desc').hidden = !app.descricao;
   $('#m-enviar').hidden = !app.naoEnviado || pend;
-  const ld = $('#m-drive');
-  ld.hidden = !app.drive?.pasta;
-  if (app.drive?.pasta) ld.href = Drive.ligacaoPasta(app.drive.pasta);
   const noDrive = E.loja.find(x => x.id === app.id);
   $('#m-versoes').hidden = !noDrive;
   $('#m-versoes').textContent = `Versão ativa neste aparelho (versão ${app.versao})…`;
@@ -2288,7 +2450,7 @@ $('#e-guardar').onclick = async () => {
   app.nome = nome; app.descricao = desc;
   await Apps.guardarMeta(app);
   // se o programa já está no Drive (e não há envio pendente), atualiza só o app.json
-  if (app.drive && !(await A.ler('fila', 'programa:' + app.id))) await A.gravar('fila', 'meta:' + app.id, { tipo: 'meta', id: app.id, em: Date.now() });
+  if (app.drive && !(await Apps.versoesNaFila(app.id)).length) await A.gravar('fila', 'meta:' + app.id, { tipo: 'meta', id: app.id, em: Date.now() });
   registar('info', `App "${antes}" editada: nome "${nome}".`);
   $('#dlg-app').close();
   aviso('Guardado.', { registo: false });
@@ -2297,7 +2459,7 @@ $('#e-guardar').onclick = async () => {
 $('#m-enviar').onclick = async () => {
   const app = await Apps.obter(appMenu.id);
   delete app.naoEnviado; await Apps.guardarMeta(app);
-  await A.gravar('fila', 'programa:' + app.id, { tipo: 'programa', id: app.id, versao: app.versao, em: Date.now() });
+  await A.gravar('fila', Apps.chaveFila(app.id, app.versao), { tipo: 'programa', id: app.id, versao: app.versao, em: Date.now() });
   $('#dlg-app').close();
   registar('info', `"${app.nome}" voltou à fila para o Drive.`);
   await atualizarApps(); processarFila();
@@ -2317,14 +2479,15 @@ $('#m-versoes').onclick = async () => {
   if (!lista) lista = x.versoes.map(n => ({ n, nome: 'v' + n, id: null }));
   if (!lista.some(v => v.n === app.versao)) lista.push({ n: app.versao, nome: 'v' + app.versao, id: null, soAqui: true });
   lista.sort((a, b) => a.n - b.n);
-  const maisRecente = Math.max(x.versao, ...lista.map(v => v.n));
+  const maisRecente = x.versao || Drive.maisRecente(lista.map(v => v.n), x.versoesDaApp || {});
   $('#v-texto').textContent = lista.length > 1
     ? 'Cada aparelho escolhe a versão que usa. Os dados da app não mudam. Toca em "Usar esta" para mudar neste aparelho.'
     : `No Drive só existe a versão ${lista[0].n}. As versões anteriores ficam guardadas no Drive quando atualizas a app (⋯ → Atualizar) e aparecem aqui.`;
   for (const v of [...lista].reverse()) {
     const li = document.createElement('li');
     const sp = document.createElement('span');
-    sp.innerHTML = `<b>Versão ${v.n}</b>${v.nome !== 'v' + v.n ? ` <small class="suave">(pasta “${v.nome.replace(/[<>&]/g, '')}”)</small>` : ''}${v.n === maisRecente ? ' · a mais recente' : ''}${v.n === app.versao ? ' · <b>neste aparelho</b>' : ''}${v.soAqui ? ' · <small class="suave">não encontrada no Drive</small>' : ''}`;
+    const dec = x.versoesDaApp?.['v' + v.n] || (v.n === x.versao ? x.versaoApp : null) || (v.n === app.versao ? app.versaoApp : null);
+    sp.innerHTML = `<b>Versão ${v.n}</b>${dec ? ` <small>(${String(dec).replace(/[<>&]/g, '')} da app)</small>` : ''}${v.nome !== 'v' + v.n ? ` <small class="suave">(pasta “${v.nome.replace(/[<>&]/g, '')}”)</small>` : ''}${v.n === maisRecente ? ' · a mais recente' : ''}${v.n === app.versao ? ' · <b>neste aparelho</b>' : ''}${v.soAqui ? ' · <small class="suave">não encontrada no Drive</small>' : ''}`;
     li.appendChild(sp);
     if (v.n !== app.versao && !v.soAqui) {
       const b = document.createElement('button'); b.className = 'btn pequeno'; b.type = 'button'; b.textContent = 'Usar esta';
@@ -2356,22 +2519,22 @@ function prepararDlgEliminar({ titulo, texto, rotulo, botao }) {
   $('#el-rot-nome').textContent = rotulo;
   $('#el-criar').hidden = !elCriar; $('#el-entrar').hidden = elCriar || !elCod;
   $('#el-ok').textContent = botao;
+  $('#dlg-eliminar').classList.toggle('perigo-drive', elModo === 'app');   // 3.4: eliminar do Drive tem um aspeto mais perigoso
   $('#dlg-eliminar').showModal(); $('#el-nome').focus();
 }
-$('#m-eliminar').onclick = async () => {
-  const app = appMenu;
-  $('#dlg-app').close();
+// 3.4: eliminar uma app do Drive só no master device (Definições → Este aparelho → Eliminar do Drive)
+const podeEliminarDrive = () => !E.chave || E.souChave;
+async function eliminarDoDrive(app) {
   if (aplicarBloqueioVersao()) return;
+  if (!podeEliminarDrive()) { aviso('Só o master device elimina apps do Drive.', { erro: true }); return; }
   if (!E.online || !Drive.temToken()) { aviso('Para eliminar no Drive é preciso internet e ligar ao Drive.', { erro: true, acao: { texto: 'Ligar', fn: () => ligarGoogle() } }); return; }
   let cod;
   try { cod = (await lerCodigoEliminacao()).c; } catch (e) { tratarErroDrive(e); return; }
   elModo = 'app'; elCod = cod; elCriar = !cod;
   $('#dlg-eliminar').dataset.app = app.id;
-  const pedido = E.chave && !E.souChave;
-  prepararDlgEliminar({ titulo: `Eliminar “${app.nome}” de vez`, rotulo: `Escreve o nome da app para confirmar: ${app.nome}`, botao: pedido ? 'Pedir ao master device' : 'Eliminar de vez',
-    texto: '<p><b>Isto apaga a app de todos os aparelhos.</b> O programa, todas as versões e todos os dados (registos e PDFs) vão para o lixo do Google Drive.</p><p>Podes recuperá-los no Drive durante 30 dias; depois desaparecem para sempre. Os outros aparelhos perguntam se a apagam quando sincronizarem.</p>'
-      + (pedido ? `<p><b>Este aparelho não é o master device:</b> o pedido vai para “${(E.chave.nome || '').replace(/[<>&]/g, '')}”, e a app só é eliminada quando o aprovares lá.</p>` : '') });
-};
+  prepararDlgEliminar({ titulo: `Eliminar “${app.nome}” do Drive`, rotulo: `Escreve o nome da app para confirmar: ${app.nome}`, botao: 'Eliminar do Drive',
+    texto: '<p class="perigo-forte"><b>Isto apaga a app de todos os aparelhos e do Drive.</b> O programa, todas as versões e todos os dados (registos e PDFs) vão para o lixo do Google Drive.</p><p>Podes recuperá-los no Drive durante 30 dias; depois desaparecem para sempre. Os outros aparelhos perguntam se a apagam quando sincronizarem.</p>' });
+}
 // Repor este aparelho: também pede a palavra-passe de eliminação (2.0)
 // 3.3: o master device não se pode repor (ficavas sem ninguém para aprovar aparelhos): primeiro passa a função a outro aparelho
 // guarda neste aparelho se ele é o master device (para o saber também no ecrã do PIN, antes de ligar ao Drive)
@@ -2397,7 +2560,7 @@ $('#form-eliminar').onsubmit = async ev => {
   ev.preventDefault();
   const erro = t => { $('#erro-eliminar').textContent = t; };
   const repor = elModo === 'repor';
-  const app = repor ? null : E.apps.find(a => a.id === $('#dlg-eliminar').dataset.app);
+  const app = repor ? null : (E.apps.find(a => a.id === $('#dlg-eliminar').dataset.app) || E.loja.find(a => a.id === $('#dlg-eliminar').dataset.app));
   if (!repor && !app) return $('#dlg-eliminar').close();
   if (repor ? $('#el-nome').value.trim().toUpperCase() !== 'REPOR' : $('#el-nome').value.trim() !== app.nome) return erro(repor ? 'Escreve REPOR.' : 'O nome não é igual ao da app.');
   if (Date.now() < elEsperaAte) return erro(`Demasiadas tentativas. Espera ${Math.ceil((elEsperaAte - Date.now()) / 1000)} s.`);
@@ -2432,34 +2595,21 @@ $('#form-eliminar').onsubmit = async ev => {
       return;
     }
     const raiz = await garantirRaiz();
-    if (E.chave && !E.souChave) {
-      // fase 5: noutro aparelho, eliminar de vez é um pedido que o master device aprova
-      erro('A enviar o pedido…');
-      const eu = APS?.aparelhos.find(a => a.id === E.aparelho);
-      await Aparelhos.pedirEliminar(raiz, { app: app.id, nome: app.nome, eu: E.aparelho, nomeAparelho: eu?.nome || E.desc.nomeSugerido });
-      registar('info', `Pedido para eliminar de vez "${app.nome}" enviado ao master device.`);
-      $('#dlg-eliminar').close();
-      aviso(`Pedido enviado ao master device (${E.chave.nome}). “${app.nome}” é eliminada quando o aprovares lá.`, { ms: 9000, registo: false });
-      return;
-    }
+    if (!podeEliminarDrive()) return erro('Só o master device elimina apps do Drive.');
     erro('A eliminar…');
     const noDrive = await Loja.eliminarDoDrive(raiz, app.id);
-    await apagarLocal(app, 'eliminada de vez');
+    if (E.apps.some(a => a.id === app.id)) await apagarLocal(app, 'eliminada de vez');
     E.loja = E.loja.filter(x => x.id !== app.id);
     registar('aviso', `App "${app.nome}" eliminada de vez${noDrive ? ': a pasta foi para o lixo do Drive (30 dias)' : ''}.`);
     historicoTransf({ dir: 'up', o: `${app.nome}: eliminada de vez (lixo do Drive)`, bytes: 0, ms: 0, ok: true });
     $('#dlg-eliminar').close();
     aviso(`“${app.nome}” eliminada. Está no lixo do Drive durante 30 dias.`, { registo: false });
     await atualizarApps();
+    if ($('#dlg-def').open && E.secAtual === 'aparelho') desenharAparelho();
   } catch (e) { erro('Não foi possível: ' + e.message); tratarErroDrive(e); }
   finally { $('#el-ok').disabled = false; }
 };
 // Apagar só os dados (registos e ficheiros) desta app NESTE aparelho; o programa fica, e os dados continuam no Drive
-$('#m-apagar-dados').onclick = async () => {
-  const app = appMenu;
-  $('#dlg-app').close();
-  await apagarSoDados(app);
-};
 async function apagarSoDados(app) {
   await contarPendentes();
   const dp = E.dadosPend[app.id];
@@ -2488,9 +2638,10 @@ async function apagarSoDados(app) {
   if ($('#dlg-def').open && E.secAtual === 'aparelho') desenharAparelho();
   processarFila();
 }
-$('#m-apagar').onclick = async () => {
-  $('#dlg-app').close();
-  const pend = !!(await A.ler('fila', 'programa:' + appMenu.id)) || appMenu.naoEnviado;
+// 3.4: apagar a app (ou só os dados) faz-se em Definições → Este aparelho (já não está no menu ⋯ do início)
+async function apagarAppDoAparelho(app) {
+  appMenu = app;
+  const pend = (await Apps.versoesNaFila(appMenu.id)).length > 0 || appMenu.naoEnviado;
   await contarPendentes();
   const dp = E.dadosPend[appMenu.id];
   const ok = await confirmar(`Apagar “${appMenu.nome}” deste aparelho?`,
@@ -2505,7 +2656,8 @@ $('#m-apagar').onclick = async () => {
   registar('aviso', `App "${appMenu.nome}" apagada deste aparelho.`);
   aviso('App apagada deste aparelho.', { registo: false });
   atualizarApps();
-};
+  if ($('#dlg-def').open && E.secAtual === 'aparelho') desenharAparelho();
+}
 
 /* ================= juntar / atualizar app ================= */
 let J = null;
@@ -2632,27 +2784,61 @@ $('#btn-juntar-ok').onclick = async () => {
   const barra = (txt, f) => { prog.querySelector('div').style.width = (f * 100).toFixed(1) + '%'; prog.querySelector('span').textContent = txt; };
   try {
     if (E.online && Drive.temToken()) { try { E.loja = await Loja.listar(await garantirRaiz()); E.lojaEm = Date.now(); } catch (e) {} }
-    const meta = J.app
-      ? { ...J.app, versao: Math.max(J.app.versao || 1, E.loja.find(x => x.id === J.app.id)?.versao || 0) + 1, versaoFixada: undefined }
-      : novaOuDoDrive(nome);
+    const meta = J.app ? { ...J.app, versaoFixada: undefined } : novaOuDoDrive(nome);
     if (J.prep.portalApp) meta.portalApp = J.prep.portalApp;
     meta.versaoApp = J.prep.portalVersao || null;
     delete meta.naoEnviado;
+    // 3.4: o número de versão é o seguinte a tudo o que já existe (no Drive, neste aparelho e na fila para o Drive);
+    // a versão declarada pela app decide se esta passa a ser a usada ou se fica como versão antiga
+    const ativaAntes = J.app ? await Apps.obter(J.app.id) : null;
+    const naLoja = E.loja.find(x => x.id === meta.id);
+    const naFila = await Apps.versoesNaFila(meta.id);
+    const conhecidas = [];   // [número, versão declarada]
+    if (naLoja) { for (const n of naLoja.versoes) conhecidas.push([n, naLoja.versoesDaApp?.['v' + n] || (n === naLoja.versao ? naLoja.versaoApp : null)]); }
+    if (ativaAntes) conhecidas.push([ativaAntes.versao, ativaAntes.versaoApp]);
+    for (const f of naFila) conhecidas.push([f.versao, f.meta?.versaoApp ?? (f.versao === ativaAntes?.versao ? ativaAntes?.versaoApp : null)]);
+    const igual = meta.versaoApp ? conhecidas.find(([, d]) => d && String(d).trim() === String(meta.versaoApp).trim()) : null;
+    if (igual && J.app) throw Object.assign(new Error(`a versão ${meta.versaoApp} desta app já está guardada (versão ${igual[0]} do Portal). Não substituí nada.`), { code: 'repetida' });
+    if (igual && !J.app && naLoja) {
+      // juntar neste aparelho uma app que já está no Drive com a mesma versão: fica instalada aqui, sem criar uma versão nova
+      meta.versao = igual[0]; meta.drive = { pasta: naLoja.pasta, versao: igual[0], em: Date.now() }; meta.arrumado = true;
+      barra('A guardar neste aparelho…', 0);
+      await Apps.instalar(meta, J.prep.ficheiros, (f, t) => barra(`A guardar neste aparelho… ${tam(f)} de ${tam(t)}`, t ? f / t : 1));
+      await Apps.guardarBibliotecas(J.prep.html);
+      J.aTrabalhar = false; $('#dlg-juntar').close();
+      registar('info', `${nome}: a versão ${meta.versaoApp} já estava no Drive (versão ${igual[0]}); ficou instalada neste aparelho, sem criar uma versão nova.`);
+      aviso(`${nome}: esta versão (${meta.versaoApp}) já estava no Drive. Ficou instalada neste aparelho, sem criar uma versão nova.`, { ms: 8000, registo: false });
+      await atualizarApps(); processarFila();
+      return;
+    }
+    meta.versao = Math.max(0, ...conhecidas.map(([n]) => +n || 0), J.app ? 0 : meta.versao - 1) + 1;
+    const declaradas = conhecidas.map(([, d]) => d).filter(d => d && /\d/.test(d));
+    const maisAlta = declaradas.reduce((m, d) => (!m || Drive.compararVersoesApp(d, m) > 0 ? d : m), null);
+    const ativa = !J.app || !meta.versaoApp || !/\d/.test(meta.versaoApp) || !maisAlta || Drive.compararVersoesApp(meta.versaoApp, maisAlta) > 0;
     barra('A guardar neste aparelho…', 0);
-    await Apps.instalar(meta, J.prep.ficheiros, (f, t) => barra(`A guardar neste aparelho… ${tam(f)} de ${tam(t)}`, t ? f / t : 1));
-    await A.gravar('fila', 'programa:' + meta.id, { tipo: 'programa', id: meta.id, versao: meta.versao, em: Date.now() });
+    await Apps.instalar(meta, J.prep.ficheiros, (f, t) => barra(`A guardar neste aparelho… ${tam(f)} de ${tam(t)}`, t ? f / t : 1),
+      { ativa, manter: naFila.map(f => f.versao) });
+    const { blob, ...semBlob } = meta;
+    await A.gravar('fila', Apps.chaveFila(meta.id, meta.versao), { tipo: 'programa', id: meta.id, versao: meta.versao, meta: semBlob, ativa, em: Date.now() });
     await A.apagar('fila', 'meta:' + meta.id);
+    J.ativa = ativa; J.maisAlta = maisAlta;
     barra('A guardar as bibliotecas externas…', 1);
     const bib = await Apps.guardarBibliotecas(J.prep.html);
     J.aTrabalhar = false;
     $('#dlg-juntar').close();
-    registar('info', `${J.app ? 'Atualizada' : 'Juntada'}: ${nome} (versão ${meta.versao}${meta.versaoApp ? ', ' + meta.versaoApp + ' da app' : ''}).`);
-    aviso(`${J.app ? 'Atualizada' : 'Juntada'}: ${nome}.` + (bib.falhas ? ` ${bib.falhas} biblioteca(s) externa(s) não foram guardadas (sem internet?): abre a app uma vez com internet.` : ''), { registo: false });
+    const qual = `versão ${meta.versao}${meta.versaoApp ? ', ' + meta.versaoApp + ' da app' : ''}`;
+    if (J.ativa) {
+      registar('info', `${J.app ? 'Atualizada' : 'Juntada'}: ${nome} (${qual}).`);
+      aviso(`${J.app ? 'Atualizada' : 'Juntada'}: ${nome}.` + (bib.falhas ? ` ${bib.falhas} biblioteca(s) externa(s) não foram guardadas (sem internet?): abre a app uma vez com internet.` : ''), { registo: false });
+    } else {
+      registar('info', `${nome}: guardada a ${qual} como versão antiga (a usada continua a ser a ${J.maisAlta}). Vai para o Drive.`);
+      aviso(`${nome}: a ${meta.versaoApp} é mais antiga do que a ${J.maisAlta}. Ficou guardada como versão antiga (vai para o Drive); continuas a usar a ${J.maisAlta}.`, { ms: 9000, registo: false });
+    }
     await atualizarApps();
     processarFila();
   } catch (e) {
-    $('#erro-juntar').textContent = 'Não consegui guardar: ' + e.message + (e.name === 'QuotaExceededError' ? ' (sem espaço no aparelho)' : '');
-    registar('erro', 'Juntar/atualizar app: ' + e.message);
+    $('#erro-juntar').textContent = (e.code === 'repetida' ? 'Não guardei: ' : 'Não consegui guardar: ') + e.message + (e.name === 'QuotaExceededError' ? ' (sem espaço no aparelho)' : '');
+    registar(e.code === 'repetida' ? 'aviso' : 'erro', 'Juntar/atualizar app: ' + e.message);
   } finally {
     J.aTrabalhar = false;
     $('#btn-juntar-ok').disabled = false; $('#btn-juntar-cancelar').disabled = false;
@@ -2673,7 +2859,7 @@ function irPara(sec) {
   E.secAtual = sec;
   $$('#def-nav button[data-sec]').forEach(b => b.classList.toggle('ativo', b.dataset.sec === sec));
   $$('.def-conteudo section').forEach(s => s.classList.toggle('ativo', s.dataset.sec === sec));
-  const f = { transf: () => { desenharTransf(); desenharHistTransf(); }, seguranca: () => { desenharDrive(); desenharSeguranca(); desenharCifra(); }, aspeto: () => { aplicarTema(document.documentElement.dataset.tema); desenharLetra(); }, aparelho: () => { desenharAparelho(); desenharAparelhos(); }, historico: desenharHistorico, sobre: desenharSobre }[sec];
+  const f = { transf: () => { desenharTransf(); desenharHistTransf(); }, seguranca: () => { desenharDrive(); desenharSeguranca(); desenharCifra(); }, aspeto: () => { aplicarTema(temaEscolhido()); desenharMarca(); desenharAjustes(); desenharLetra(); }, aparelho: () => { desenharAparelho(); desenharAparelhos(); }, historico: desenharHistorico, sobre: desenharSobre }[sec];
   f && f();
 }
 function abrirDefinicoes(sec = 'aspeto') {
@@ -2683,6 +2869,7 @@ function abrirDefinicoes(sec = 'aspeto') {
   irPara(sec);
 }
 function desenharDrive() {
+  A.conf.get('driveAuto').then(v => { $('#d-drive-auto').checked = !!v; }).catch(() => {});
   const ligado = !!E.raiz && Drive.temToken();
   $('#d-google').textContent = !CFG.googleClientId ? 'Falta pôr o ID do cliente Google no config.js.'
     : ligado ? `Ligado${E.email ? ' como ' + E.email : ''}.`
@@ -2764,7 +2951,26 @@ async function tamanhoCache(nome) {
     return t;
   } catch (e) { return 0; }
 }
+// 3.4: a zona "Eliminar do Drive" só aparece no master device (ou enquanto ainda não há master device)
+function desenharEliminarDrive() {
+  const pode = podeEliminarDrive();
+  const apps = new Map();
+  for (const x of E.loja) apps.set(x.id, { id: x.id, nome: x.nome });
+  for (const a of E.apps) if (a.drive || apps.has(a.id)) apps.set(a.id, { id: a.id, nome: a.nome });
+  $('#d-elim-drive').hidden = !pode || !apps.size;
+  $('#d-elim-drive-nota').hidden = pode || !apps.size;
+  const ul = $('#d-elim-drive-lista'); ul.textContent = '';
+  for (const app of [...apps.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))) {
+    const li = document.createElement('li');
+    const sp = document.createElement('span'); sp.textContent = app.nome + (E.apps.some(a => a.id === app.id) ? '' : ' (não está neste aparelho)');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn pequeno perigo forte'; b.textContent = 'Eliminar do Drive…';
+    b.onclick = () => eliminarDoDrive(app);
+    li.append(sp, b); ul.appendChild(li);
+  }
+}
 async function desenharAparelho() {
+  desenharEliminarDrive();
+  if (podeEliminarDrive() && Date.now() - (E.lojaEm || 0) > 3000) verLoja(true).then(() => { if (E.secAtual === 'aparelho') desenharEliminarDrive(); }).catch(() => {});
   let est = null, pers = false;
   try {
     est = await navigator.storage?.estimate?.();
@@ -2781,7 +2987,7 @@ async function desenharAparelho() {
     bd.hidden = !(d && (d.registos || d.ficheiros));
     bd.onclick = () => apagarSoDados(app);
     const b = document.createElement('button'); b.className = 'btn pequeno texto perigo'; b.type = 'button'; b.textContent = 'Apagar a app';
-    b.onclick = () => { fecharDefinicoes(); appMenu = app; $('#m-apagar').onclick(); };
+    b.onclick = () => apagarAppDoAparelho(app);
     const bt = document.createElement('div'); bt.className = 'linha-btns'; bt.append(bd, b);
     li.append(s, bt); ul.appendChild(li);
   }
@@ -2943,6 +3149,7 @@ function limparLocalStorage(prefixo) {
   } catch (e) {}
 }
 async function reporTudo() {
+  for (const n of await caches.keys().catch(() => [])) if (/^(app|fila):/.test(n)) await caches.delete(n).catch(() => {});
   await A.apagarTudo();
   await self.GavetaBD?.apagarTudo().catch(() => {});
   limparLocalStorage('app:');
@@ -3213,7 +3420,7 @@ $('#docs-pasta').onclick = async () => {
 
 // Arquivo automático: cada versão nova do Portal guarda uma cópia de si própria na Documentação
 const FICHEIROS_PORTAL = ['index.html', '404.html', 'README.md', 'versao.json', 'sw.js', 'manifest.webmanifest', 'css/portal.css',
-  'js/main.js', 'js/armazem.js', 'js/cofre.js', 'js/drive.js', 'js/apps.js', 'js/dados.js', 'js/sinc.js', 'js/loja.js', 'js/aparelhos.js', 'js/cifra.js', 'js/correio.js', 'js/digital.js', 'js/gavetabd.js', 'js/gaveta.js',
+  'js/main.js', 'js/armazem.js', 'js/cofre.js', 'js/drive.js', 'js/apps.js', 'js/dados.js', 'js/sinc.js', 'js/loja.js', 'js/aparelhos.js', 'js/cifra.js', 'js/correio.js', 'js/digital.js', 'js/marca.js', 'js/gavetabd.js', 'js/gaveta.js',
   'vendor/jszip.min.js', 'vendor/qrcode.js', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 let aArquivar = false;
 async function arquivarVersao() {

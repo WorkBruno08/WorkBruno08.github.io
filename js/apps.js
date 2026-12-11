@@ -2,7 +2,7 @@
 // O programa de cada app fica na Cache Storage "app:<id>:v<versão>", com endereços /a/<id>/<caminho>.
 // O service worker (sw.js) serve esses ficheiros, mesmo sem internet.
 import * as A from './armazem.js';
-export const V = '1.3';
+export const V = '3.4';
 
 const TIPOS = {
   html: 'text/html; charset=utf-8', htm: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8',
@@ -22,6 +22,8 @@ const IGNORAR = /(^|\/)(__MACOSX|\.DS_Store|Thumbs\.db|desktop\.ini|\.git)(\/|$)
 const codificar = c => c.split('/').map(encodeURIComponent).join('/');
 export const urlFicheiro = (id, caminho) => `/a/${encodeURIComponent(id)}/${codificar(caminho)}`;
 const nomeCache = (id, v) => `app:${id}:v${v}`;
+// 3.4: uma versão antiga que só vai para o Drive fica numa cache à parte (assim o Portal nunca a abre por engano)
+export const nomeCacheDe = m => m.soFila ? `fila:${m.id}:v${m.versao}` : nomeCache(m.id, m.versao);
 
 export function slug(nome) {
   return nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -87,8 +89,11 @@ export function lerMetas(html) {
 }
 
 // Grava o programa na cache deste aparelho e os metadados no IndexedDB
-export async function instalar(meta, ficheiros, progresso) {
-  const c = await caches.open(nomeCache(meta.id, meta.versao));
+// 3.4: ativa=false guarda só os ficheiros dessa versão (para ir para o Drive), sem mudar a versão que este aparelho usa.
+// manter: nomes de versões que ainda estão na fila para o Drive (não se apagam).
+export async function instalar(meta, ficheiros, progresso, { ativa = true, manter = [] } = {}) {
+  if (!ativa) meta.soFila = true; else delete meta.soFila;
+  const c = await caches.open(nomeCacheDe(meta));
   const total = ficheiros.reduce((s, f) => s + f.size, 0);
   let feito = 0;
   for (const f of ficheiros) {
@@ -101,16 +106,18 @@ export async function instalar(meta, ficheiros, progresso) {
   meta.ficheiros = ficheiros.map(({ path, size, type }) => ({ path, size, type }));
   meta.tamanho = total;
   meta.instaladaEm = Date.now();
+  if (!ativa) return meta;
   await A.gravar('apps', meta.id, meta);
-  // apaga versões antigas deste aparelho (a anterior fica guardada no Drive, em versoes/)
+  // apaga versões antigas deste aparelho (a anterior fica guardada no Drive, em versoes/), menos as que ainda vão para o Drive
+  const ficam = new Set([nomeCache(meta.id, meta.versao), ...manter.map(v => nomeCache(meta.id, v))]);
   for (const n of await caches.keys()) {
-    if (n.startsWith(`app:${meta.id}:v`) && n !== nomeCache(meta.id, meta.versao)) await caches.delete(n);
+    if (n.startsWith(`app:${meta.id}:v`) && !ficam.has(n)) await caches.delete(n);
   }
   return meta;
 }
 
 export async function lerFicheiro(meta, caminho) {
-  const c = await caches.open(nomeCache(meta.id, meta.versao));
+  const c = await caches.open(nomeCacheDe(meta));
   const r = await c.match(urlFicheiro(meta.id, caminho));
   if (!r) throw new Error('Falta o ficheiro ' + caminho + ' neste aparelho.');
   return r.blob();
@@ -123,9 +130,14 @@ export const obter = id => A.ler('apps', id);
 export const guardarMeta = meta => A.gravar('apps', meta.id, meta);
 
 export async function apagarDoAparelho(id) {
-  for (const n of await caches.keys()) if (n.startsWith(`app:${id}:v`)) await caches.delete(n);
+  for (const n of await caches.keys()) if (n.startsWith(`app:${id}:v`) || n.startsWith(`fila:${id}:v`)) await caches.delete(n);
   await A.apagar('apps', id);
-  await A.apagar('fila', 'programa:' + id);
+  for (const { chave } of await A.todos('fila')) if (chave === 'programa:' + id || chave.startsWith('programa:' + id + ':v')) await A.apagar('fila', chave);
+}
+// 3.4: cada versão tem a sua entrada na fila (assim, várias atualizações seguidas vão todas para o Drive, uma de cada vez)
+export const chaveFila = (id, versao) => `programa:${id}:v${String(versao).padStart(5, '0')}`;
+export async function versoesNaFila(id) {
+  return (await A.todos('fila')).filter(x => x.valor.tipo === 'programa' && x.valor.id === id).map(x => x.valor);
 }
 
 // Ícone: reduz a imagem escolhida para 192×192 (PNG)

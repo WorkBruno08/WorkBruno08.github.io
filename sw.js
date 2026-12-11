@@ -2,12 +2,12 @@
 // Serve o Portal e os programas das apps a partir do aparelho, para funcionar sem internet.
 // IMPORTANTE: sempre que mudares algum ficheiro do Portal, muda VERSAO para os aparelhos receberem a atualização.
 importScripts('/js/gavetabd.js');   // a base de dados das apps (para servir /_blob/)
-const VERSAO = '3.3';
+const VERSAO = '3.4';
 const CASCA = 'casca-' + VERSAO;
 const CASCA_FICHEIROS = [
   '/', '/index.html', '/config.js', '/manifest.webmanifest', '/css/portal.css',
   '/js/main.js', '/js/armazem.js', '/js/cofre.js', '/js/drive.js', '/js/apps.js',
-  '/js/dados.js', '/js/sinc.js', '/js/loja.js', '/js/aparelhos.js', '/js/cifra.js', '/js/correio.js', '/js/digital.js', '/js/gavetabd.js', '/js/gaveta.js',
+  '/js/dados.js', '/js/sinc.js', '/js/loja.js', '/js/aparelhos.js', '/js/cifra.js', '/js/correio.js', '/js/digital.js', '/js/marca.js', '/js/gavetabd.js', '/js/gaveta.js',
   '/vendor/jszip.min.js', '/vendor/qrcode.js',
   '/icons/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png',
 ];
@@ -45,7 +45,10 @@ self.addEventListener('fetch', e => {
   // tudo o resto (Google Drive, contas Google…) vai direto à internet
 });
 
+// 3.4: o nome e o logótipo escolhidos em Definições → Aspeto (o Portal guarda-os na cache "marca")
+const MARCA = new Set(['/manifest.webmanifest', '/icons/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png']);
 async function servirCasca(req, url) {
+  if (MARCA.has(url.pathname)) { const m = await (await caches.open('marca')).match(url.pathname); if (m) return m; }
   const c = await caches.open(CASCA);
   // config.js: tenta a internet primeiro (para apanhares logo o ID do cliente Google se o mudares)
   if (url.pathname === '/config.js') {

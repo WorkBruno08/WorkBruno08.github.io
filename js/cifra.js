@@ -12,7 +12,7 @@
 import * as Drive from './drive.js';
 import * as A from './armazem.js';
 
-export const V = '3.1';
+export const V = '3.4';
 const ECDH = { name: 'ECDH', namedCurve: 'P-256' };
 const ITER = 310000;
 const LETRAS = 'ACDEFGHJKLMNPQRTUVWXY34679';   // sem letras e algarismos que se confundem
@@ -141,12 +141,12 @@ export async function distribuir(raiz, m, aparelhos, { por } = {}) {
   const p = await pastaChaves(raiz);
   const bytes = molhoBytes(m);
   const ok = new Set();
-  for (const a of aparelhos) {
-    if (!a.chaveCifra) continue;
+  // 3.4: para todos ao mesmo tempo (antes, um de cada vez)
+  await Promise.all(aparelhos.filter(a => a.chaveCifra).map(async a => {
     const f = await fecharPara(a.chaveCifra, bytes);
     await Drive.escreverJSON(a.id + '.key', p, { para: a.id, nome: a.nome || null, versao: m.versao, ...f, por: por || null, em: new Date().toISOString() });
     ok.add(a.id + '.key');
-  }
+  }));
   const rec = await lerFich(p, 'recuperacao.json');
   if (rec?.publica) {
     const f = await fecharPara(rec.publica, bytes);
