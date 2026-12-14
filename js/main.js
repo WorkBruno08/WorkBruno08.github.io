@@ -12,12 +12,13 @@ import * as Correio from './correio.js';
 import * as Digital from './digital.js';
 import * as Marca from './marca.js';
 
-const VERSAO = '3.5';
-const VERSAO_PORTAL = 'Portal 3.5 · 12/12/2026';
+const VERSAO = '3.6';
+const VERSAO_PORTAL = 'Portal 3.6 · 14/12/2026';
 // Versão que cada ficheiro deve ter nesta versão do Portal (para detetar atualizações incompletas)
-const ESPERADO = { 'index.html': '3.5', 'css/portal.css': '3.5', 'js/main.js': '3.5', 'js/aparelhos.js': '3.4', 'js/cofre.js': '1.4', 'js/drive.js': '3.4', 'js/apps.js': '3.4', 'js/dados.js': '3.1', 'js/sinc.js': '3.1', 'js/loja.js': '3.4', 'js/cifra.js': '3.4', 'js/correio.js': '3.1', 'js/digital.js': '3.1', 'js/marca.js': '3.4', 'js/gavetabd.js': '1.5', 'js/gaveta.js': '1.5', 'sw.js': '3.5' };
+const ESPERADO = { 'index.html': '3.6', 'css/portal.css': '3.6', 'js/main.js': '3.6', 'js/aparelhos.js': '3.4', 'js/cofre.js': '1.4', 'js/drive.js': '3.4', 'js/apps.js': '3.4', 'js/dados.js': '3.1', 'js/sinc.js': '3.1', 'js/loja.js': '3.4', 'js/cifra.js': '3.4', 'js/correio.js': '3.1', 'js/digital.js': '3.1', 'js/marca.js': '3.4', 'js/gavetabd.js': '1.5', 'js/gaveta.js': '1.5', 'sw.js': '3.6' };
 // Novidades: título em inglês (máx. 40 caracteres) e descrição em português
 const NOVIDADES = [
+  { v: '3.6', data: '14/12/2026', titulo: 'Faster start, back button fixed', texto: 'Entrar no Portal é muito mais rápido: num aparelho que já estava aprovado, o início aparece logo depois do PIN e a confirmação no Drive (aprovação, chaves, logótipo) faz-se por trás; antes esperava por várias leituras ao Drive (no master device ainda mais). O botão "voltar" do Android já não sai do Portal no início nem depois de fechar uma app: o Chrome saltava as entradas que o Portal punha sem um toque; agora cada toque deixa uma guarda (até 8), por isso aguenta vários "voltar" seguidos. Ecrã sempre ligado: volta a pedir ao telemóvel se ele o largar, pede outra vez ao tocares na app, mostra um ☀ na barra da app (apagado se o telemóvel não deixar) e avisa quando não deixa (por exemplo, com a poupança de bateria ligada).' },
   { v: '3.5', data: '12/12/2026', titulo: 'Back button, lock returns, screen on', texto: 'O botão "voltar" do Android já não sai do Portal: volta um passo dentro dele (fecha a janela de cima, as Definições, a Documentação ou a app; dentro de uma app, volta primeiro às páginas da própria app). Ao desbloquear, voltas onde estavas: à app que estava aberta (fica aberta por baixo do bloqueio) ou às Definições, na mesma secção. Nova opção por app, no menu ⋯: "Ecrã sempre ligado nesta app" — com a app aberta, o ecrã não se apaga e o Portal não bloqueia com o tempo; bloqueia-se com o novo botão 🔒 na barra da app ou ao sair. Só neste aparelho.' },
   { v: '3.4', data: '11/12/2026', titulo: 'Your name and logo, version queue', texto: 'Aspeto: nome do Portal e logótipo (4 formas: arco, grelha, letra, anel; cores do tema ou 5 conjuntos), iguais em todos os aparelhos e também no ícone do Portal instalado; tema Automático (segue o sistema); cor de destaque; cantos; tamanho dos cartões; ordem das apps (nome, mais usadas, últimas abertas); mostrar ou esconder a saudação; animações reduzidas. Versões das apps: cada atualização vai para o Drive, uma de cada vez e pela ordem, mesmo que juntes muitas seguidas; uma versão que já existe não é guardada outra vez; uma versão mais antiga do que a que usas fica guardada como antiga, sem passar a ser a usada; quando o Google pede para abrandar, o Portal espera e tenta outra vez. Eliminar do Drive só no master device (Definições → Este aparelho), com um aspeto mais perigoso; já não há pedidos ao master. O menu ⋯ das apps fica sem os botões vermelhos e sem "Ver no Drive" (apagar a app ou os dados: Definições → Este aparelho). Aparelhos: a lista lê-se muito mais depressa e aparece logo a última conhecida; retirar acesso tira-o logo da lista e troca a chave dos dados por trás. Opção "Ligar ao Drive sozinho" (Segurança).' },
   { v: '3.3', data: '10/12/2026', titulo: 'Master device, device fixes', texto: 'O telemóvel-chave passa a chamar-se master device (pode ser qualquer aparelho). Mudar o nome de um aparelho já funciona e mostra "A guardar…", "Guardado" ou o erro; o mesmo em passar o master device, retirar acesso e remover da lista. Os aparelhos mostram a marca e o modelo quando o browser os dá (Android), e o Windows 10 ou 11; um tablet Android em modo computador (por exemplo, OnePlus Pad) já não aparece como PC Linux. Repor este aparelho tira-o também da lista dos aparelhos; no master device, Repor fica bloqueado até passares a função a outro aparelho. No master device, os aparelhos retirados, recusados ou com pedidos caducados têm "Remover da lista". Leituras do Drive sempre frescas e sem ficheiros repetidos.' },
@@ -384,7 +385,7 @@ async function arrancar() {
   try { E.molho = await Cifra.molhoLocal(); E.politica = (await A.conf.get('politica')) || { apps: {} }; await Cifra.chaveDoAparelho(); } catch (e) { registar('erro', 'Cifra: ' + e.message); }
   try { E.ident = await Aparelhos.identidade(); } catch (e) { E.ident = null; registar('erro', 'Não consegui criar a chave deste aparelho: ' + e.message); }
   E.desc = Aparelhos.descrever(instalado());
-  try { E.desc = await Aparelhos.descreverMais(instalado()); } catch (e) {}
+  Aparelhos.descreverMais(instalado()).then(d => { E.desc = d; }).catch(() => {});   // 3.6: sem esperar (não atrasa o arranque)
   const la = location.hash.match(/^#aprovar=([^.]+)\.([A-Za-z0-9]{6})$/);
   if (la) { E.linkAprovar = { id: decodeURIComponent(la[1]), codigo: la[2].toUpperCase() }; history.replaceState(null, '', '/'); }
   E.bloquearMin = (await A.conf.get('bloquearMin')) ?? 5;
@@ -787,7 +788,19 @@ document.addEventListener('visibilitychange', () => {
 /* ================= fase 5: aparelhos aprovados pelo master device ================= */
 const bloqueadoAparelho = () => E.aprovacao === 'pendente' || E.aprovacao === 'recusado' || E.aprovacao === 'retirado';
 // Depois do PIN (ou da primeira configuração): confirma que este aparelho pode entrar, e só depois abre o início
+// 3.6: se este aparelho já estava aprovado da última vez, entra logo no início e confirma a aprovação no Drive por trás
+// (antes esperava pelo Drive: registo do aparelho, estado, chaves… e demorava a entrar)
 async function depoisDeEntrar() {
+  const cache = await A.conf.get('aprovacao').catch(() => null);
+  const jaAprovado = cache && (cache.estado === 'aprovado' || cache.estado === 'livre');
+  if (jaAprovado) {
+    E.aprovacao = cache.estado; E.souChave = E.souChave || !!cache.souChave;
+    if (!E.appAberta && $('#ecra-inicio').hidden) await entrarNoInicio();
+    verificarAparelho().then(() => {
+      if (E.linkAprovar && !bloqueadoAparelho()) { const l = E.linkAprovar; E.linkAprovar = null; abrirAprovar(l); }
+    });
+    return;
+  }
   await verificarAparelho();
   if (bloqueadoAparelho()) return;
   if (!E.appAberta && $('#ecra-inicio').hidden) await entrarNoInicio();
@@ -2358,9 +2371,9 @@ function abrirApp(id, { historico = true } = {}) {
   if (aplicarBloqueioVersao()) return;
   verificarSeNecessario(15000);
   const app = E.apps.find(a => a.id === id);
-  if (!app) { aviso('Essa app não está neste aparelho.', { erro: true }); if (location.hash) history.replaceState(history.state?.guarda ? { guarda: 1 } : null, '', '/'); return; }
+  if (!app) { aviso('Essa app não está neste aparelho.', { erro: true }); if (location.hash) history.replaceState(history.state?.guarda ? { guarda: history.state.guarda } : null, '', '/'); return; }
   contarUso(id);
-  if (!instalado() && !E.online) { aviso('No browser, as apps só abrem com internet. Para usar sem internet, instala o Portal.', { erro: true }); if (location.hash) history.replaceState(history.state?.guarda ? { guarda: 1 } : null, '', '/'); return; }
+  if (!instalado() && !E.online) { aviso('No browser, as apps só abrem com internet. Para usar sem internet, instala o Portal.', { erro: true }); if (location.hash) history.replaceState(history.state?.guarda ? { guarda: history.state.guarda } : null, '', '/'); return; }
   // no browser, os dados vêm do Drive: espera que cheguem antes de abrir a app
   if (!instalado() && !E.dadosProntos) { esperarDados(id, historico); return; }
   E.appAberta = id;
@@ -2376,7 +2389,7 @@ let aEsperar = null;
 async function esperarDados(id, historico) {
   if (!Drive.temToken()) {
     aviso('No browser, os dados vêm do Drive. Liga ao Drive para abrir a app.', { erro: true, acao: { texto: 'Ligar', fn: async () => { if (await ligarGoogle()) abrirApp(id, { historico }); } }, ms: 15000 });
-    if (location.hash) history.replaceState(history.state?.guarda ? { guarda: 1 } : null, '', '/');
+    if (location.hash) history.replaceState(history.state?.guarda ? { guarda: history.state.guarda } : null, '', '/');
     return;
   }
   aEsperar = id;
@@ -2397,7 +2410,7 @@ function desenharEspera() {
   const r = E.aReceber;
   $('#espera-txt').textContent = r && r.total ? `${tam(r.feito)} de ${tam(r.total)}` : 'A ver o que há no Drive…';
 }
-$('#espera-cancelar').onclick = () => { aEsperar = null; $('#espera-dados').hidden = true; if (location.hash) history.replaceState(history.state?.guarda ? { guarda: 1 } : null, '', '/'); };
+$('#espera-cancelar').onclick = () => { aEsperar = null; $('#espera-dados').hidden = true; if (location.hash) history.replaceState(history.state?.guarda ? { guarda: history.state.guarda } : null, '', '/'); };
 // 3.5: cada app abre numa moldura nova e, ao sair, a moldura é deitada fora: assim o "voltar" percorre só as páginas
 // da app aberta (e nenhuma app fica a carregar escondida)
 function novaMoldura(url) {
@@ -2405,14 +2418,17 @@ function novaMoldura(url) {
   nova.removeAttribute('src'); nova.inert = velha.inert;
   velha.replaceWith(nova);
   if (url) nova.src = url;
+  // 3.6: um toque dentro da app também volta a pedir o "ecrã sempre ligado" (os toques na app não chegam ao Portal)
+  nova.addEventListener('load', () => { try { nova.contentWindow.addEventListener('pointerup', aoTocarNaApp, true); } catch (e) {} });
 }
+function aoTocarNaApp() { if (semBloqueioAgora() && !travaEcra) manterEcra(); }
 function fecharApp() {
   novaMoldura();
   E.appAberta = null;
   largarEcra();
   document.title = 'Portal';
   mostrar('ecra-inicio');
-  if (location.hash) history.replaceState(history.state?.guarda ? { guarda: 1 } : null, '', '/');
+  if (location.hash) history.replaceState(history.state?.guarda ? { guarda: history.state.guarda } : null, '', '/');
   atualizarApps();
 }
 $('#btn-voltar').onclick = async () => {
@@ -2427,20 +2443,28 @@ $('#btn-voltar').onclick = async () => {
   }
   fecharApp();
 };
-// 3.5: o botão "voltar" do Android nunca sai do Portal: volta um passo dentro dele (fecha a janela de cima,
+// 3.5/3.6: o botão "voltar" do Android nunca sai do Portal: volta um passo dentro dele (fecha a janela de cima,
 // as Definições, a Documentação ou a app). No início e no ecrã do PIN, fica onde está.
-// Há sempre uma entrada "guarda" no histórico (posta num toque: o Chrome ignora as que não vêm de um toque).
+// O Chrome do Android salta as entradas do histórico postas sem um toque (e a que estava antes delas): por isso o Portal
+// só põe "guardas" quando tocas, e põe várias (aguenta vários "voltar" seguidos sem tocares em nada).
 let nDialogos = 0;
 const abrirModal = HTMLDialogElement.prototype.showModal;
 HTMLDialogElement.prototype.showModal = function () { this.dataset.ordem = ++nDialogos; return abrirModal.call(this); };
 const urlAtual = () => E.appAberta ? '#app=' + encodeURIComponent(E.appAberta) : location.pathname;
-function garantirGuarda() { if (!history.state?.guarda) history.pushState({ guarda: 1, app: E.appAberta || undefined }, '', urlAtual()); }
-document.addEventListener('click', garantirGuarda, true);
-document.addEventListener('keydown', garantirGuarda, true);
-addEventListener('popstate', () => {
-  voltarUmPasso();
-  if (!history.state?.guarda) history.pushState({ guarda: 1, app: E.appAberta || undefined }, '', urlAtual());
-});
+const GUARDAS = 8;
+let ultimaGuarda = 0;
+function garantirGuarda(ev) {
+  if (ev && !ev.isTrusted) return;   // cliques feitos pelo próprio Portal (por exemplo, no "voltar") não contam como toque
+  // uma guarda por toque (cada uma posta depois de um toque: o Chrome não as salta), até haver GUARDAS
+  // com uma app aberta (e sem janelas por cima), uma guarda nova ficaria à frente das páginas da app: o "voltar" fechava a app
+  if (E.appAberta && !document.querySelector('dialog[open]')) return;
+  const k = +history.state?.guarda || 0;
+  if (k >= GUARDAS || Date.now() - ultimaGuarda < 60) return;
+  ultimaGuarda = Date.now();
+  history.pushState({ guarda: k + 1, app: E.appAberta || undefined }, '', urlAtual());
+}
+for (const t of ['click', 'keydown', 'touchend', 'pointerup']) document.addEventListener(t, garantirGuarda, true);
+addEventListener('popstate', () => { voltarUmPasso(); });
 function voltarUmPasso() {
   if (!$('#ecra-bloqueio').hidden || !$('#ecra-pedido').hidden) return;
   const abertos = [...$$('dialog[open]')].sort((a, b) => (+b.dataset.ordem || 0) - (+a.dataset.ordem || 0));
@@ -2460,15 +2484,29 @@ function voltarUmPasso() {
 let SEM_BLOQ = new Set();
 A.conf.get('semBloqueio').then(v => { SEM_BLOQ = new Set(v || []); }).catch(() => {});
 const semBloqueioAgora = () => !!E.appAberta && SEM_BLOQ.has(E.appAberta);
-let travaEcra = null;
+let travaEcra = null, travaPedida = false, travaFalhou = false;
 async function manterEcra() {
-  if (!semBloqueioAgora() || !E.desbloqueado || document.hidden || travaEcra) return;
+  if (!semBloqueioAgora() || !E.desbloqueado || document.hidden || travaEcra || travaPedida) { desenharTrava(); return; }
+  if (!navigator.wakeLock) { if (!travaFalhou) { travaFalhou = true; registar('aviso', 'Ecrã sempre ligado: este browser não o permite.'); } desenharTrava(); return; }
+  travaPedida = true;
   try {
-    travaEcra = await navigator.wakeLock?.request('screen');
-    travaEcra?.addEventListener('release', () => { travaEcra = null; });
-  } catch (e) { travaEcra = null; }
+    travaEcra = await navigator.wakeLock.request('screen');
+    travaFalhou = false;
+    travaEcra.addEventListener('release', () => {
+      travaEcra = null; desenharTrava();
+      // o sistema largou-a (por exemplo, poupança de bateria): volta a pedir enquanto a app estiver aberta e à vista
+      if (semBloqueioAgora() && E.desbloqueado && !document.hidden) setTimeout(manterEcra, 1000);
+    });
+  } catch (e) {
+    travaEcra = null;
+    if (!travaFalhou) { travaFalhou = true; registar('aviso', 'Ecrã sempre ligado: o sistema não deixou (' + e.message + '). Vê se a poupança de bateria está ligada.'); aviso('O telemóvel não deixou manter o ecrã ligado (poupança de bateria?).', { erro: true }); }
+  } finally { travaPedida = false; desenharTrava(); }
 }
-function largarEcra() { try { travaEcra?.release(); } catch (e) {} travaEcra = null; }
+function largarEcra() { try { travaEcra?.release(); } catch (e) {} travaEcra = null; desenharTrava(); }
+// na barra da app, um ☀ mostra que o ecrã está a ser mantido ligado
+function desenharTrava() { const b = $('#trava-ecra'); if (b) { b.hidden = !semBloqueioAgora(); b.classList.toggle('off', !travaEcra); b.title = travaEcra ? 'Ecrã sempre ligado' : 'Ecrã sempre ligado: o sistema não deixou'; } }
+// também ao tocar na app (alguns telemóveis só deixam depois de um toque)
+document.addEventListener('pointerup', () => aoTocarNaApp(), true);
 async function mudarSemBloqueio(id, ligar) {
   if (ligar) SEM_BLOQ.add(id); else SEM_BLOQ.delete(id);
   await A.conf.set('semBloqueio', [...SEM_BLOQ]);

@@ -1,6 +1,6 @@
 /* Portal — estilos */
 :root{
-  --portal-versao:"3.5";
+  --portal-versao:"3.6";
   --raio:1rem;
   font-family:"Inter","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
   color:var(--tinta); background:var(--fundo);
@@ -449,3 +449,6 @@ input:not([type=file]):not([type=range]),select{border-radius:0.625rem;padding:.
 .perigo-forte{color:var(--erro)}
 /* 3.5: botão de bloquear na barra da app */
 .bloq-app{padding:.35rem .5rem;min-height:0;line-height:0;display:inline-flex;align-items:center}
+/* 3.6: ☀ na barra da app quando o ecrã está a ser mantido ligado */
+.trava{font-size:1.05rem;line-height:1;padding:0 .25rem;color:var(--ambar,#d9a400)}
+.trava.off{opacity:.35;filter:grayscale(1)}
