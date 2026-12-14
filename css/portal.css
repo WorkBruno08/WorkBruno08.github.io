@@ -1,6 +1,6 @@
 /* Portal — estilos */
 :root{
-  --portal-versao:"3.4";
+  --portal-versao:"3.5";
   --raio:1rem;
   font-family:"Inter","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
   color:var(--tinta); background:var(--fundo);
@@ -447,3 +447,5 @@ input:not([type=file]):not([type=range]),select{border-radius:0.625rem;padding:.
 .dialogo.perigo-drive #el-titulo{color:var(--erro)}
 .dialogo.perigo-drive #el-ok{background:var(--erro);color:#fff;border-color:var(--erro);font-weight:700}
 .perigo-forte{color:var(--erro)}
+/* 3.5: botão de bloquear na barra da app */
+.bloq-app{padding:.35rem .5rem;min-height:0;line-height:0;display:inline-flex;align-items:center}

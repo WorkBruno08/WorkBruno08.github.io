@@ -12,12 +12,13 @@ import * as Correio from './correio.js';
 import * as Digital from './digital.js';
 import * as Marca from './marca.js';
 
-const VERSAO = '3.4';
-const VERSAO_PORTAL = 'Portal 3.4 · 11/12/2026';
+const VERSAO = '3.5';
+const VERSAO_PORTAL = 'Portal 3.5 · 12/12/2026';
 // Versão que cada ficheiro deve ter nesta versão do Portal (para detetar atualizações incompletas)
-const ESPERADO = { 'index.html': '3.4', 'css/portal.css': '3.4', 'js/main.js': '3.4', 'js/aparelhos.js': '3.4', 'js/cofre.js': '1.4', 'js/drive.js': '3.4', 'js/apps.js': '3.4', 'js/dados.js': '3.1', 'js/sinc.js': '3.1', 'js/loja.js': '3.4', 'js/cifra.js': '3.4', 'js/correio.js': '3.1', 'js/digital.js': '3.1', 'js/marca.js': '3.4', 'js/gavetabd.js': '1.5', 'js/gaveta.js': '1.5', 'sw.js': '3.4' };
+const ESPERADO = { 'index.html': '3.5', 'css/portal.css': '3.5', 'js/main.js': '3.5', 'js/aparelhos.js': '3.4', 'js/cofre.js': '1.4', 'js/drive.js': '3.4', 'js/apps.js': '3.4', 'js/dados.js': '3.1', 'js/sinc.js': '3.1', 'js/loja.js': '3.4', 'js/cifra.js': '3.4', 'js/correio.js': '3.1', 'js/digital.js': '3.1', 'js/marca.js': '3.4', 'js/gavetabd.js': '1.5', 'js/gaveta.js': '1.5', 'sw.js': '3.5' };
 // Novidades: título em inglês (máx. 40 caracteres) e descrição em português
 const NOVIDADES = [
+  { v: '3.5', data: '12/12/2026', titulo: 'Back button, lock returns, screen on', texto: 'O botão "voltar" do Android já não sai do Portal: volta um passo dentro dele (fecha a janela de cima, as Definições, a Documentação ou a app; dentro de uma app, volta primeiro às páginas da própria app). Ao desbloquear, voltas onde estavas: à app que estava aberta (fica aberta por baixo do bloqueio) ou às Definições, na mesma secção. Nova opção por app, no menu ⋯: "Ecrã sempre ligado nesta app" — com a app aberta, o ecrã não se apaga e o Portal não bloqueia com o tempo; bloqueia-se com o novo botão 🔒 na barra da app ou ao sair. Só neste aparelho.' },
   { v: '3.4', data: '11/12/2026', titulo: 'Your name and logo, version queue', texto: 'Aspeto: nome do Portal e logótipo (4 formas: arco, grelha, letra, anel; cores do tema ou 5 conjuntos), iguais em todos os aparelhos e também no ícone do Portal instalado; tema Automático (segue o sistema); cor de destaque; cantos; tamanho dos cartões; ordem das apps (nome, mais usadas, últimas abertas); mostrar ou esconder a saudação; animações reduzidas. Versões das apps: cada atualização vai para o Drive, uma de cada vez e pela ordem, mesmo que juntes muitas seguidas; uma versão que já existe não é guardada outra vez; uma versão mais antiga do que a que usas fica guardada como antiga, sem passar a ser a usada; quando o Google pede para abrandar, o Portal espera e tenta outra vez. Eliminar do Drive só no master device (Definições → Este aparelho), com um aspeto mais perigoso; já não há pedidos ao master. O menu ⋯ das apps fica sem os botões vermelhos e sem "Ver no Drive" (apagar a app ou os dados: Definições → Este aparelho). Aparelhos: a lista lê-se muito mais depressa e aparece logo a última conhecida; retirar acesso tira-o logo da lista e troca a chave dos dados por trás. Opção "Ligar ao Drive sozinho" (Segurança).' },
   { v: '3.3', data: '10/12/2026', titulo: 'Master device, device fixes', texto: 'O telemóvel-chave passa a chamar-se master device (pode ser qualquer aparelho). Mudar o nome de um aparelho já funciona e mostra "A guardar…", "Guardado" ou o erro; o mesmo em passar o master device, retirar acesso e remover da lista. Os aparelhos mostram a marca e o modelo quando o browser os dá (Android), e o Windows 10 ou 11; um tablet Android em modo computador (por exemplo, OnePlus Pad) já não aparece como PC Linux. Repor este aparelho tira-o também da lista dos aparelhos; no master device, Repor fica bloqueado até passares a função a outro aparelho. No master device, os aparelhos retirados, recusados ou com pedidos caducados têm "Remover da lista". Leituras do Drive sempre frescas e sem ficheiros repetidos.' },
   { v: '3.2', data: '10/12/2026', titulo: 'Tidier settings, simpler PIN screen', texto: 'Definições mais arrumadas: Aspeto, Transferências, Este aparelho (com os Aparelhos), Segurança (com o Google Drive, a palavra-passe de eliminação, a impressão digital e a cifra e recuperação), Histórico e Sobre. Textos mais curtos. A palavra-passe de eliminação mostra só Criar ou Mudar, conforme já exista. O código de recuperação escreve-se com o travessão posto sozinho e no máximo 24 letras. Ecrã do PIN mais simples: logótipo maior, sem o botão ✓ (entra sozinho quando o PIN está completo), ⌫ à direita e a impressão digital à esquerda. O nome do Portal pode mudar no config.js (para um segundo Portal noutra conta).' },
@@ -492,7 +493,7 @@ function recarregarParaVersao(v, jaChegou = false) {
   if (aRecarregar) return;
   aRecarregar = true;
   for (const d of ['#dlg-def', '#dlg-docs', '#dlg-pin2', '#dlg-juntar', '#dlg-app', '#dlg-conf']) if ($(d)?.open) $(d).close();
-  if (E.appAberta) { $('#moldura').src = 'about:blank'; E.appAberta = null; }
+  if (E.appAberta) { novaMoldura(); E.appAberta = null; }
   $('#moldura').inert = true;
   if (E.controlo) E.controlo.abort();   // nada continua a ir para o Drive com a versão antiga
   $('#pa-versao').textContent = v === 'nova' ? '' : ` (${v})`;
@@ -611,7 +612,10 @@ let compPin = 0;
 let tContagem = null;
 async function mostrarBloqueio() {
   E.desbloqueado = false;
-  // ao bloquear, fecham-se todas as janelas que estiverem abertas (as transferências continuam)
+  largarEcra();
+  // 3.5: ao desbloquear, volta onde estavas (a app fica aberta por baixo; as Definições voltam a abrir na mesma secção)
+  E.voltarA = $('#dlg-def').open ? { def: E.secAtual } : null;
+  // ao bloquear, fecham-se as janelas que estiverem abertas (as transferências continuam)
   if ($('#dlg-docs').open) fecharDocs(true);
   if ($('#dlg-def').open) fecharDefinicoes();
   for (const d of $$('dialog[open]')) { try { d.close(); } catch (e) {} }
@@ -742,10 +746,12 @@ $('#d-dig-desligar').onclick = async () => {
   desenharDigital();
 };
 function desbloquear() {
-  // ao desbloquear, volta sempre ao ecrã principal do Portal
-  if (E.appAberta) fecharApp();
+  // 3.5: ao desbloquear, volta onde estavas: na app que estava aberta, ou nas Definições
   if ($('#dlg-def').open) fecharDefinicoes();
   E.desbloqueado = true;
+  const voltar = E.voltarA; E.voltarA = null;
+  if (voltar?.def && !E.desatualizado) setTimeout(() => { if (E.desbloqueado && !bloqueadoAparelho()) abrirDefinicoes(voltar.def); }, 0);
+  if (E.appAberta) manterEcra();
   $('#ecra-bloqueio').hidden = true;
   $('#moldura').inert = false;
   registar('info', 'Portal desbloqueado.');
@@ -770,7 +776,8 @@ async function prepararDados() {
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { E.escondidoEm = Date.now(); return; }
-  if (E.desbloqueado && E.escondidoEm && Date.now() - E.escondidoEm >= E.bloquearMin * 60000) mostrarBloqueio();
+  if (E.desbloqueado && E.escondidoEm && Date.now() - E.escondidoEm >= E.bloquearMin * 60000 && !semBloqueioAgora()) mostrarBloqueio();
+  if (E.appAberta && E.desbloqueado) manterEcra();
   testarLigacao();
   if (E.desbloqueado) processarFila();
   if (E.online) verificarSeNecessario(15000);
@@ -2351,24 +2358,25 @@ function abrirApp(id, { historico = true } = {}) {
   if (aplicarBloqueioVersao()) return;
   verificarSeNecessario(15000);
   const app = E.apps.find(a => a.id === id);
-  if (!app) { aviso('Essa app não está neste aparelho.', { erro: true }); if (location.hash) history.replaceState(null, '', '/'); return; }
+  if (!app) { aviso('Essa app não está neste aparelho.', { erro: true }); if (location.hash) history.replaceState(history.state?.guarda ? { guarda: 1 } : null, '', '/'); return; }
   contarUso(id);
-  if (!instalado() && !E.online) { aviso('No browser, as apps só abrem com internet. Para usar sem internet, instala o Portal.', { erro: true }); if (location.hash) history.replaceState(null, '', '/'); return; }
+  if (!instalado() && !E.online) { aviso('No browser, as apps só abrem com internet. Para usar sem internet, instala o Portal.', { erro: true }); if (location.hash) history.replaceState(history.state?.guarda ? { guarda: 1 } : null, '', '/'); return; }
   // no browser, os dados vêm do Drive: espera que cheguem antes de abrir a app
   if (!instalado() && !E.dadosProntos) { esperarDados(id, historico); return; }
   E.appAberta = id;
   $('#nome-app').textContent = app.nome;
-  $('#moldura').src = Apps.urlFicheiro(id, 'index.html');
+  novaMoldura(Apps.urlFicheiro(id, 'index.html'));
   mostrar('ecra-app');
   document.title = app.nome + ' · Portal';
-  if (historico) history.pushState({ app: id }, '', '#app=' + encodeURIComponent(id));
+  if (historico) history.replaceState({ ...(history.state || {}), app: id }, '', '#app=' + encodeURIComponent(id));
+  manterEcra();
 }
 // Browser: abre a app quando os dados do Drive tiverem chegado
 let aEsperar = null;
 async function esperarDados(id, historico) {
   if (!Drive.temToken()) {
     aviso('No browser, os dados vêm do Drive. Liga ao Drive para abrir a app.', { erro: true, acao: { texto: 'Ligar', fn: async () => { if (await ligarGoogle()) abrirApp(id, { historico }); } }, ms: 15000 });
-    if (location.hash) history.replaceState(null, '', '/');
+    if (location.hash) history.replaceState(history.state?.guarda ? { guarda: 1 } : null, '', '/');
     return;
   }
   aEsperar = id;
@@ -2389,13 +2397,22 @@ function desenharEspera() {
   const r = E.aReceber;
   $('#espera-txt').textContent = r && r.total ? `${tam(r.feito)} de ${tam(r.total)}` : 'A ver o que há no Drive…';
 }
-$('#espera-cancelar').onclick = () => { aEsperar = null; $('#espera-dados').hidden = true; if (location.hash) history.replaceState(null, '', '/'); };
+$('#espera-cancelar').onclick = () => { aEsperar = null; $('#espera-dados').hidden = true; if (location.hash) history.replaceState(history.state?.guarda ? { guarda: 1 } : null, '', '/'); };
+// 3.5: cada app abre numa moldura nova e, ao sair, a moldura é deitada fora: assim o "voltar" percorre só as páginas
+// da app aberta (e nenhuma app fica a carregar escondida)
+function novaMoldura(url) {
+  const velha = $('#moldura'), nova = velha.cloneNode(false);
+  nova.removeAttribute('src'); nova.inert = velha.inert;
+  velha.replaceWith(nova);
+  if (url) nova.src = url;
+}
 function fecharApp() {
-  $('#moldura').src = 'about:blank';
+  novaMoldura();
   E.appAberta = null;
+  largarEcra();
   document.title = 'Portal';
   mostrar('ecra-inicio');
-  if (location.hash) history.replaceState(null, '', '/');
+  if (location.hash) history.replaceState(history.state?.guarda ? { guarda: 1 } : null, '', '/');
   atualizarApps();
 }
 $('#btn-voltar').onclick = async () => {
@@ -2410,13 +2427,54 @@ $('#btn-voltar').onclick = async () => {
   }
   fecharApp();
 };
-addEventListener('popstate', ev => {
-  if ($('#dlg-def').open && !ev.state?.def) { $('#dlg-def').close(); return; }
-  if ($('#dlg-docs').open && !ev.state?.docs) { fecharDocs(true); return; }
-  if (!E.desbloqueado) return;
-  if (ev.state?.app && ev.state.app !== E.appAberta) abrirApp(ev.state.app, { historico: false });
-  else if (!ev.state?.app && E.appAberta && !location.hash.startsWith('#app=')) fecharApp();
+// 3.5: o botão "voltar" do Android nunca sai do Portal: volta um passo dentro dele (fecha a janela de cima,
+// as Definições, a Documentação ou a app). No início e no ecrã do PIN, fica onde está.
+// Há sempre uma entrada "guarda" no histórico (posta num toque: o Chrome ignora as que não vêm de um toque).
+let nDialogos = 0;
+const abrirModal = HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.showModal = function () { this.dataset.ordem = ++nDialogos; return abrirModal.call(this); };
+const urlAtual = () => E.appAberta ? '#app=' + encodeURIComponent(E.appAberta) : location.pathname;
+function garantirGuarda() { if (!history.state?.guarda) history.pushState({ guarda: 1, app: E.appAberta || undefined }, '', urlAtual()); }
+document.addEventListener('click', garantirGuarda, true);
+document.addEventListener('keydown', garantirGuarda, true);
+addEventListener('popstate', () => {
+  voltarUmPasso();
+  if (!history.state?.guarda) history.pushState({ guarda: 1, app: E.appAberta || undefined }, '', urlAtual());
 });
+function voltarUmPasso() {
+  if (!$('#ecra-bloqueio').hidden || !$('#ecra-pedido').hidden) return;
+  const abertos = [...$$('dialog[open]')].sort((a, b) => (+b.dataset.ordem || 0) - (+a.dataset.ordem || 0));
+  const d = abertos[0];
+  if (d) {
+    if (d.requestClose) d.requestClose();
+    else if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close();
+    return;
+  }
+  if (!$('#espera-dados').hidden) { $('#espera-cancelar').click(); return; }
+  if (E.appAberta) { $('#btn-voltar').click(); return; }
+}
+
+/* ================= 3.5: apps com o ecrã sempre ligado (e sem bloqueio automático) ================= */
+// Escolha deste aparelho, app a app (menu ⋯). Com a app aberta: o ecrã não se apaga sozinho e o Portal não bloqueia
+// com o tempo; bloqueia-se com o botão 🔒 ou ao sair da app.
+let SEM_BLOQ = new Set();
+A.conf.get('semBloqueio').then(v => { SEM_BLOQ = new Set(v || []); }).catch(() => {});
+const semBloqueioAgora = () => !!E.appAberta && SEM_BLOQ.has(E.appAberta);
+let travaEcra = null;
+async function manterEcra() {
+  if (!semBloqueioAgora() || !E.desbloqueado || document.hidden || travaEcra) return;
+  try {
+    travaEcra = await navigator.wakeLock?.request('screen');
+    travaEcra?.addEventListener('release', () => { travaEcra = null; });
+  } catch (e) { travaEcra = null; }
+}
+function largarEcra() { try { travaEcra?.release(); } catch (e) {} travaEcra = null; }
+async function mudarSemBloqueio(id, ligar) {
+  if (ligar) SEM_BLOQ.add(id); else SEM_BLOQ.delete(id);
+  await A.conf.set('semBloqueio', [...SEM_BLOQ]);
+  if (E.appAberta === id) { if (ligar) manterEcra(); else largarEcra(); }
+}
+$('#btn-bloq-app').onclick = () => mostrarBloqueio();
 
 /* ================= menu de uma app ================= */
 let appMenu = null;
@@ -2433,9 +2491,14 @@ async function menuApp(app) {
   $('#m-versoes').hidden = !noDrive;
   $('#m-versoes').textContent = `Versão ativa neste aparelho (versão ${app.versao})…`;
   $('#m-acoes').hidden = false; $('#m-editar-form').hidden = true;
+  $('#m-ecra').checked = SEM_BLOQ.has(app.id);
   $('#dlg-app').showModal();
 }
 $('#m-abrir').onclick = () => { $('#dlg-app').close(); abrirApp(appMenu.id); };
+$('#m-ecra').onchange = async ev => {
+  await mudarSemBloqueio(appMenu.id, ev.target.checked);
+  registar('info', `${appMenu.nome}: ecrã sempre ligado ${ev.target.checked ? 'ligado' : 'desligado'} neste aparelho.`);
+};
 $('#m-atualizar').onclick = () => { $('#dlg-app').close(); abrirJuntar(appMenu); };
 $('#m-editar').onclick = () => {
   $('#e-nome').value = appMenu.nome; $('#e-desc').value = appMenu.descricao || ''; $('#erro-editar').textContent = '';
@@ -2851,7 +2914,6 @@ $('#def-voltar').onclick = () => fecharDefinicoes();
 function fecharDefinicoes() {
   if (!$('#dlg-def').open) return;
   $('#dlg-def').close();
-  if (history.state?.def) history.back();
 }
 $('#dlg-def').addEventListener('cancel', ev => { ev.preventDefault(); fecharDefinicoes(); });
 $$('#def-nav button[data-sec]').forEach(b => b.onclick = () => irPara(b.dataset.sec));
@@ -2865,7 +2927,7 @@ function irPara(sec) {
 function abrirDefinicoes(sec = 'aspeto') {
   if (aplicarBloqueioVersao()) return;
   verificarSeNecessario(15000);
-  if (!$('#dlg-def').open) { $('#dlg-def').showModal(); history.pushState({ def: 1, app: E.appAberta || undefined }, '', '#definicoes'); }
+  if (!$('#dlg-def').open) $('#dlg-def').showModal();
   irPara(sec);
 }
 function desenharDrive() {
@@ -3204,7 +3266,6 @@ async function abrirDocs() {
   if (!Drive.temToken() && !(await ligarGoogle())) return;
   if (!(await pedirPin('A Documentação está protegida. Escreve o PIN outra vez.'))) return;
   $('#dlg-docs').showModal();
-  history.pushState({ docs: 1 }, '', '#documentacao');
   fecharVer();
   $('#docs-lista').textContent = ''; $('#docs-info').textContent = 'A abrir…'; $('#docs-caminho').textContent = '';
   try { D.pilha = [{ id: await prepararDocs(), nome: 'Documentação' }]; await desenharDocs(); }
@@ -3214,7 +3275,6 @@ function fecharDocs(semHistorico = false) {
   if (!$('#dlg-docs').open) return;
   fecharVer();
   $('#dlg-docs').close();
-  if (!semHistorico && history.state?.docs) history.back();
 }
 $('#docs-voltar').onclick = () => fecharDocs();
 $('#dlg-docs').addEventListener('cancel', ev => { ev.preventDefault(); if (!$('#docs-ver').hidden) fecharVer(); else fecharDocs(); });
