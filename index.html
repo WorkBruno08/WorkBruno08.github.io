@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f6f8">
 <meta name="color-scheme" content="light dark">
-<meta name="portal-versao" content="3.6">
+<meta name="portal-versao" content="3.7">
 <script>try{var t=localStorage.getItem('portal:tema')||'original';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'original';document.documentElement.dataset.tema=t}catch(e){document.documentElement.dataset.tema='original'}</script>
 <title>Portal</title>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -129,7 +129,6 @@
     <span id="nome-app" class="nome-app"></span>
     <span class="ligacao mini" data-ligacao></span>
     <button id="estado-app" class="estado mini" type="button"></button>
-    <span id="trava-ecra" class="trava" hidden aria-label="Ecrã sempre ligado">☀</span>
     <button id="btn-bloq-app" class="btn texto bloq-app" type="button" aria-label="Bloquear o Portal" title="Bloquear"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
   <iframe id="moldura" title="App"
@@ -308,6 +307,7 @@
       </div>
     </div>
     <p id="juntar-resumo" class="resumo" hidden></p>
+    <div id="juntar-versao" class="caixa-versao" hidden></div>
     <div id="juntar-existe" class="caixa-aviso" hidden>
       <p id="juntar-existe-txt"></p>
       <div class="linha-btns">
@@ -353,6 +353,11 @@
     <div id="m-editar-form" class="sub" hidden>
       <label><span>Nome</span><input id="e-nome" maxlength="60"></label>
       <label><span>Descrição</span><input id="e-desc" maxlength="140"></label>
+      <div class="linha-icone">
+        <div id="e-icone-prev" class="icone-app"></div>
+        <label class="btn pequeno"><input type="file" id="e-icone" accept="image/*" hidden>Mudar a imagem do ícone</label>
+        <button class="btn texto pequeno" type="button" id="e-icone-tirar">Tirar</button>
+      </div>
       <p class="erro" id="erro-editar"></p>
       <div class="linha-btns"><button class="btn primario" type="button" id="e-guardar">Guardar</button><button class="btn texto" type="button" id="e-cancelar">Cancelar</button></div>
     </div>
@@ -612,6 +617,9 @@
         <p id="d-versao"></p>
         <p id="d-ficheiros" class="suave curto"></p>
         <div class="linha-btns"><button class="btn primario" type="button" id="d-atualizar-portal">Procurar atualização do Portal</button></div>
+        <h3>Diagnóstico deste aparelho</h3>
+        <p class="suave curto">Se o "voltar" ou o ecrã sempre ligado falharem, tira uma captura disto e manda-ma.</p>
+        <ul id="d-diag" class="diag"></ul>
         <h3>Novidades</h3>
         <div id="d-novidades" class="novidades"></div>
       </section>

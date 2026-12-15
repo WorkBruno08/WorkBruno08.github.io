@@ -1,6 +1,6 @@
 // drive.js — Google Drive (só a permissão drive.file: o Portal vê apenas o que ele próprio cria)
 
-export const V = '3.4';
+export const V = '3.7';
 export const ESCOPO = 'https://www.googleapis.com/auth/drive.file';
 const API = 'https://www.googleapis.com/drive/v3';
 const UP = 'https://www.googleapis.com/upload/drive/v3';
@@ -522,7 +522,12 @@ export async function enviarPrograma(raiz, app, lerFicheiro, progresso, aparelho
     cifra: app.cifra || { colecoes: [], ficheiros: false },
     atualizadoEm: new Date().toISOString(),
     enviadoPor: aparelhoId || null,
+    // 3.7: o que vem de ⋯ → Editar e das versões eliminadas não se perde quando chega uma versão nova
+    editadaEm: Math.max(+app.editadaEm || 0, +antes?.editadaEm || 0) || null,
+    iconeEm: antes?.iconeEm || null, iconeTirado: !!antes?.iconeTirado, versoesEliminadas: antes?.versoesEliminadas || {},
   });
+  // o ícone editado neste aparelho e ainda não enviado vai já
+  if (app.iconeEm && app.iconeEm !== antes?.iconeEm) await atualizarAppJson(raiz, app).catch(() => {});
   return { pasta: ap, copiados, enviados, atual: app.versao };
 }
 
@@ -539,6 +544,45 @@ export async function atualizarAppJson(raiz, app) {
   const ap = (await procurar(app.id, apps.id, true))[0]; if (!ap) return false;
   const aj = (await procurar('app.json', ap.id, false))[0]; if (!aj) return false;
   const atual = await lerJSON(aj.id);
-  await escreverJSON('app.json', ap.id, { ...atual, nome: app.nome, descricao: app.descricao || '', atualizadoEm: new Date().toISOString() });
+  const novo = { ...atual, nome: app.nome, descricao: app.descricao || '', editadaEm: app.editadaEm || Date.now(), atualizadoEm: new Date().toISOString() };
+  // 3.7: o ícone escolhido em ⋯ → Editar fica na pasta da app (icone.png), igual para todas as versões e aparelhos
+  if (app.iconeEm && app.iconeEm !== atual.iconeEm) {
+    for (const f of await procurar('icone.png', ap.id, false)) await paraOLixo(f.id);
+    if (app.icone) await criarFicheiro('icone.png', ap.id, dataURLparaBlob(app.icone), 'image/png');
+    novo.iconeEm = app.iconeEm; novo.iconeTirado = !app.icone;
+  }
+  await escreverJSON('app.json', ap.id, novo);
   return true;
+}
+// 3.7: o ícone escolhido em ⋯ → Editar (na pasta da app), como data URL
+export async function lerIconeDaApp(pastaApp) {
+  const f = (await procurar('icone.png', pastaApp, false))[0]; if (!f) return null;
+  const b = await lerBlob(f.id);
+  return await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+}
+// 3.7: eliminar UMA versão de uma app (só o master device): a pasta versoes/vN vai para o lixo do Drive (30 dias) e o
+// app.json deixa de a contar; se era a usada, passa a ser a mais alta das que ficam. A última versão não se elimina.
+export async function eliminarVersao(raiz, appId, n) {
+  const apps = (await procurar('apps', raiz, true))[0]; if (!apps) throw new Error('não encontrei a pasta apps no Drive');
+  const ap = (await procurar(appId, apps.id, true))[0]; if (!ap) throw new Error('não encontrei a app no Drive');
+  const versoes = (await procurar('versoes', ap.id, true))[0]; if (!versoes) throw new Error('não encontrei as versões no Drive');
+  const pastas = (await listar(versoes.id)).filter(f => f.mimeType === PASTA && !isNaN(numV(f.name)));
+  const alvo = pastas.filter(f => numV(f.name) === +n);
+  if (!alvo.length) throw new Error(`a versão ${n} já não está no Drive`);
+  const ficam = [...new Set(pastas.filter(f => numV(f.name) !== +n).map(f => f.name))].sort((x, y) => numV(x) - numV(y));
+  if (!ficam.length) throw Object.assign(new Error('é a única versão desta app no Drive; para a tirar, elimina a app'), { code: 'ultima' });
+  for (const f of alvo) await paraOLixo(f.id);
+  const ajF = (await procurar('app.json', ap.id, false))[0];
+  const antes = ajF ? await lerJSON(ajF.id) : {};
+  const mapa = { ...(antes.versoesDaApp || {}) };
+  const dec = mapa['v' + n] ?? (+antes.versaoAtual === +n ? antes.versaoDaApp : null);
+  delete mapa['v' + n];
+  for (const k of Object.keys(mapa)) if (!ficam.includes(k)) delete mapa[k];
+  const atual = maisRecente(ficam.map(numV), mapa);
+  const icone = antes.icone && antes.icone.startsWith(`versoes/v${n}/`) ? null : antes.icone || null;
+  await escreverJSON('app.json', ap.id, { ...antes, versoes: ficam, versoesDaApp: mapa, versaoAtual: atual, versao: atual,
+    versaoDaApp: mapa['v' + atual] ?? (atual === +antes.versaoAtual ? antes.versaoDaApp : null), icone,
+    versoesEliminadas: { ...(antes.versoesEliminadas || {}), ['v' + n]: { em: new Date().toISOString(), versaoDaApp: dec || null } },
+    atualizadoEm: new Date().toISOString() });
+  return { atual, dec };
 }

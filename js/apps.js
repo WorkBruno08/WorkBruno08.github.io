@@ -2,7 +2,7 @@
 // O programa de cada app fica na Cache Storage "app:<id>:v<versão>", com endereços /a/<id>/<caminho>.
 // O service worker (sw.js) serve esses ficheiros, mesmo sem internet.
 import * as A from './armazem.js';
-export const V = '3.4';
+export const V = '3.7';
 
 const TIPOS = {
   html: 'text/html; charset=utf-8', htm: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8',
@@ -57,6 +57,10 @@ export async function prepararFicheiros(lista) {
       entradas.push({ path: caminho, blob: f });
     }
   }
+  return prepararEntradas(entradas);
+}
+// 3.7: o mesmo, a partir de uma lista de { path, blob }
+export async function prepararEntradas(entradas) {
   entradas = entradas.map(e => ({ ...e, path: e.path.replace(/\\/g, '/').replace(/^\.?\//, '') }));
 
   // A raiz da app é a pasta do index.html menos fundo
@@ -75,6 +79,41 @@ export async function prepararFicheiros(lista) {
   const metas = lerMetas(html);
   return { ficheiros, titulo, html, tamanho: ficheiros.reduce((s, f) => s + f.size, 0),
     portalApp: metas['portal-app'] || null, portalVersao: metas['portal-versao'] || null, portalDescricao: metas['portal-descricao'] || null };
+}
+
+// 3.7: um .zip com VÁRIAS versões da mesma app. Reconhece três formas:
+//  · vários .zip lá dentro (um por versão);
+//  · várias pastas, cada uma com o seu index.html (nenhuma dentro de outra);
+//  · vários .html soltos, sem index.html (cada um é uma versão inteira, num só ficheiro).
+// Devolve null se for um .zip normal (uma só versão). Senão: [{ nome, prep } | { nome, erro }].
+export async function prepararPacote(lista) {
+  lista = [...lista];
+  if (lista.length !== 1 || !/\.zip$/i.test(lista[0].name) || !window.JSZip) return null;
+  const zip = await JSZip.loadAsync(lista[0]);
+  const ents = [];
+  zip.forEach((c, f) => { if (!f.dir && !IGNORAR.test(c)) ents.push([c.replace(/\\/g, '/').replace(/^\.?\//, ''), f]); });
+  const zips = ents.filter(([c]) => /\.zip$/i.test(c));
+  const htmls = ents.filter(([c]) => /\.html?$/i.test(c));
+  const grupos = [];
+  if (zips.length >= 2 && !htmls.length) {
+    for (const [c, f] of zips) grupos.push({ nome: c, zip: f });
+  } else {
+    const idx = htmls.filter(([c]) => /(^|\/)index\.html?$/i.test(c)).map(([c]) => c.replace(/[^/]*$/, ''));
+    const raizes = [...new Set(idx)].filter(r => !idx.some(o => o !== r && r.startsWith(o)));
+    if (raizes.length >= 2) for (const r of raizes) grupos.push({ nome: r.replace(/\/$/, ''), ents: ents.filter(([c]) => c.startsWith(r)) });
+    else if (!idx.length && htmls.length >= 2) for (const e of htmls) grupos.push({ nome: e[0], ents: [e], unico: true });
+  }
+  if (grupos.length < 2) return null;
+  const out = [];
+  for (const g of grupos) {
+    try {
+      let prep;
+      if (g.zip) prep = await prepararFicheiros([new File([await g.zip.async('blob')], g.nome.split('/').pop(), { type: 'application/zip' })]);
+      else prep = await prepararEntradas(await Promise.all(g.ents.map(async ([c, f]) => ({ path: g.unico ? 'index.html' : c, blob: await f.async('blob') }))));
+      out.push({ nome: g.nome, prep });
+    } catch (e) { out.push({ nome: g.nome, erro: e.message }); }
+  }
+  return out;
 }
 
 // Lê as etiquetas <meta name="portal-…" content="…"> (ver "Regras para apps do Portal")

@@ -1,6 +1,6 @@
 /* Portal — estilos */
 :root{
-  --portal-versao:"3.6";
+  --portal-versao:"3.7";
   --raio:1rem;
   font-family:"Inter","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
   color:var(--tinta); background:var(--fundo);
@@ -449,6 +449,15 @@ input:not([type=file]):not([type=range]),select{border-radius:0.625rem;padding:.
 .perigo-forte{color:var(--erro)}
 /* 3.5: botão de bloquear na barra da app */
 .bloq-app{padding:.35rem .5rem;min-height:0;line-height:0;display:inline-flex;align-items:center}
-/* 3.6: ☀ na barra da app quando o ecrã está a ser mantido ligado */
-.trava{font-size:1.05rem;line-height:1;padding:0 .25rem;color:var(--ambar,#d9a400)}
-.trava.off{opacity:.35;filter:grayscale(1)}
+/* 3.7: diagnóstico (Definições → Sobre) */
+.diag{list-style:none;padding:0;margin:.3rem 0 1rem;font-size:.85rem}
+.diag li{padding:.25rem 0;border-bottom:1px solid var(--linha,#ddd)}
+.diag li b{display:inline-block;min-width:11rem}
+/* 3.7: versão que vem no que escolheste (Juntar / Atualizar) */
+.caixa-versao{border:1px solid var(--linha,#ddd);border-radius:var(--raio,10px);padding:.55rem .8rem;margin:.4rem 0;font-size:.92rem}
+.caixa-versao p{margin:.15rem 0}
+.caixa-versao .v-dec{font-size:1.15rem}
+.v-lista{margin:.3rem 0 0;padding-left:1.1rem}
+.v-destino.nova{color:var(--ok,#2e7d4f)}
+.v-destino.repetida,.v-destino.erro{color:var(--erro,#b3261e)}
+.v-destino.antiga,.v-destino.passa{color:var(--suave,#666)}

@@ -12,12 +12,13 @@ import * as Correio from './correio.js';
 import * as Digital from './digital.js';
 import * as Marca from './marca.js';
 
-const VERSAO = '3.6';
-const VERSAO_PORTAL = 'Portal 3.6 · 14/12/2026';
+const VERSAO = '3.7';
+const VERSAO_PORTAL = 'Portal 3.7 · 14/12/2026';
 // Versão que cada ficheiro deve ter nesta versão do Portal (para detetar atualizações incompletas)
-const ESPERADO = { 'index.html': '3.6', 'css/portal.css': '3.6', 'js/main.js': '3.6', 'js/aparelhos.js': '3.4', 'js/cofre.js': '1.4', 'js/drive.js': '3.4', 'js/apps.js': '3.4', 'js/dados.js': '3.1', 'js/sinc.js': '3.1', 'js/loja.js': '3.4', 'js/cifra.js': '3.4', 'js/correio.js': '3.1', 'js/digital.js': '3.1', 'js/marca.js': '3.4', 'js/gavetabd.js': '1.5', 'js/gaveta.js': '1.5', 'sw.js': '3.6' };
+const ESPERADO = { 'index.html': '3.7', 'css/portal.css': '3.7', 'js/main.js': '3.7', 'js/aparelhos.js': '3.4', 'js/cofre.js': '1.4', 'js/drive.js': '3.7', 'js/apps.js': '3.7', 'js/dados.js': '3.1', 'js/sinc.js': '3.1', 'js/loja.js': '3.7', 'js/cifra.js': '3.4', 'js/correio.js': '3.1', 'js/digital.js': '3.1', 'js/marca.js': '3.4', 'js/gavetabd.js': '1.5', 'js/gaveta.js': '1.5', 'sw.js': '3.7' };
 // Novidades: título em inglês (máx. 40 caracteres) e descrição em português
 const NOVIDADES = [
+  { v: '3.7', data: '14/12/2026', titulo: 'Back inside apps, versions, app icon', texto: 'Voltar no Android: o Portal passa a usar a forma própria do Chrome para o gesto e o botão "voltar" (CloseWatcher), no Portal e dentro da app aberta, em vez de depender do histórico, que o Chrome saltava. Dentro de uma app, o voltar fecha primeiro as janelas da app, depois deixa a app voltar atrás sozinha (se ela o souber fazer: Regras para apps v4) e só então fecha a app. No início e no PIN nunca sai. Tirado o ☀ da barra; em Definições → Sobre há um Diagnóstico (voltar e ecrã sempre ligado). Juntar e Atualizar mostram, antes de confirmares, a versão que vem e o que lhe acontece (passa a ser a usada, fica como antiga ou já existe). Um .zip com várias versões da mesma app (vários .zip, várias pastas com index.html ou vários .html) é dividido e cada versão é guardada pela ordem. O master device pode eliminar uma versão de uma app (⋯ → Versão ativa, ou Definições → Este aparelho → Versões…), com a palavra-passe de eliminação. Em ⋯ → Editar já se pode mudar (ou tirar) a imagem do ícone da app, igual em todos os aparelhos.' },
   { v: '3.6', data: '14/12/2026', titulo: 'Faster start, back button fixed', texto: 'Entrar no Portal é muito mais rápido: num aparelho que já estava aprovado, o início aparece logo depois do PIN e a confirmação no Drive (aprovação, chaves, logótipo) faz-se por trás; antes esperava por várias leituras ao Drive (no master device ainda mais). O botão "voltar" do Android já não sai do Portal no início nem depois de fechar uma app: o Chrome saltava as entradas que o Portal punha sem um toque; agora cada toque deixa uma guarda (até 8), por isso aguenta vários "voltar" seguidos. Ecrã sempre ligado: volta a pedir ao telemóvel se ele o largar, pede outra vez ao tocares na app, mostra um ☀ na barra da app (apagado se o telemóvel não deixar) e avisa quando não deixa (por exemplo, com a poupança de bateria ligada).' },
   { v: '3.5', data: '12/12/2026', titulo: 'Back button, lock returns, screen on', texto: 'O botão "voltar" do Android já não sai do Portal: volta um passo dentro dele (fecha a janela de cima, as Definições, a Documentação ou a app; dentro de uma app, volta primeiro às páginas da própria app). Ao desbloquear, voltas onde estavas: à app que estava aberta (fica aberta por baixo do bloqueio) ou às Definições, na mesma secção. Nova opção por app, no menu ⋯: "Ecrã sempre ligado nesta app" — com a app aberta, o ecrã não se apaga e o Portal não bloqueia com o tempo; bloqueia-se com o novo botão 🔒 na barra da app ou ao sair. Só neste aparelho.' },
   { v: '3.4', data: '11/12/2026', titulo: 'Your name and logo, version queue', texto: 'Aspeto: nome do Portal e logótipo (4 formas: arco, grelha, letra, anel; cores do tema ou 5 conjuntos), iguais em todos os aparelhos e também no ícone do Portal instalado; tema Automático (segue o sistema); cor de destaque; cantos; tamanho dos cartões; ordem das apps (nome, mais usadas, últimas abertas); mostrar ou esconder a saudação; animações reduzidas. Versões das apps: cada atualização vai para o Drive, uma de cada vez e pela ordem, mesmo que juntes muitas seguidas; uma versão que já existe não é guardada outra vez; uma versão mais antiga do que a que usas fica guardada como antiga, sem passar a ser a usada; quando o Google pede para abrandar, o Portal espera e tenta outra vez. Eliminar do Drive só no master device (Definições → Este aparelho), com um aspeto mais perigoso; já não há pedidos ao master. O menu ⋯ das apps fica sem os botões vermelhos e sem "Ver no Drive" (apagar a app ou os dados: Definições → Este aparelho). Aparelhos: a lista lê-se muito mais depressa e aparece logo a última conhecida; retirar acesso tira-o logo da lista e troca a chave dos dados por trás. Opção "Ligar ao Drive sozinho" (Segurança).' },
@@ -1709,8 +1710,25 @@ async function verLoja(forcar = false) {
     registar('info', `No Drive há ${novas.length === 1 ? 'uma app que não está' : novas.length + ' apps que não estão'} neste aparelho: ${novas.map(x => x.nome).join(', ')}.`);
     aviso(novas.length === 1 ? `Há uma app no Drive que não está neste aparelho: ${novas[0].nome}.` : `Há ${novas.length} apps no Drive que não estão neste aparelho.`, { ms: 9000, registo: false });
   }
-  // apps que estavam no Drive e desapareceram (eliminadas noutro aparelho ou à mão no Drive)
   const fila = await A.todos('fila');
+  // 3.7: nome, descrição e ícone mudados noutro aparelho (⋯ → Editar); versão eliminada pelo master device
+  for (const app of E.apps) {
+    const x = lista.find(y => y.id === app.id); if (!x || fila.some(f => f.chave === 'meta:' + app.id)) continue;
+    let a = null;
+    if (x.editadaEm && x.editadaEm > (app.editadaEm || 0)) { a = a || await Apps.obter(app.id); if (a) { a.nome = x.nome; a.descricao = x.descricao; a.editadaEm = x.editadaEm; } }
+    if (x.iconeEm && x.iconeEm !== app.iconeEm) {
+      a = a || await Apps.obter(app.id);
+      try { const ic = x.iconeTirado ? null : await Drive.lerIconeDaApp(x.pasta); if (a && (ic || x.iconeTirado)) { a.icone = ic; a.iconeEm = x.iconeEm; } } catch (e) {}
+    }
+    if (a) await Apps.guardarMeta(a);
+    const el = x.versoesEliminadas?.['v' + app.versao];
+    if (el && app.drive && !x.versoes.includes(app.versao) && !E.perguntados.has('elim:' + app.id + ':' + app.versao)) {
+      E.perguntados.add('elim:' + app.id + ':' + app.versao);
+      registar('aviso', `${app.nome}: a versão ${app.versao}${app.versaoApp ? ' (' + app.versaoApp + ')' : ''} que usas neste aparelho foi eliminada do Drive pelo master device.`);
+      aviso(`${app.nome}: a versão que usas (${app.versaoApp || app.versao}) foi eliminada do Drive. Continua aqui até mudares em ⋯ → Versão ativa.`, { ms: 10000, registo: false });
+    }
+  }
+  // apps que estavam no Drive e desapareceram (eliminadas noutro aparelho ou à mão no Drive)
   for (const app of E.apps) {
     if (!app.drive?.pasta || lista.some(x => x.id === app.id) || fila.some(f => f.valor.id === app.id)) continue;
     if (E.perguntados.has('apagada:' + app.id)) continue;
@@ -2014,7 +2032,9 @@ async function processarFila(manual = false) {
         const app = await Apps.obter(valor.id);
         if (valor.tipo === 'programa') {
           // a versão a enviar: a fotografia guardada na fila (3.4) ou, nas entradas antigas, a versão ativa
-          const prog = valor.meta ? { ...valor.meta, versao: valor.versao } : app;
+          let prog = valor.meta ? { ...valor.meta, versao: valor.versao } : app;
+          // 3.7: nome, descrição e ícone vão como estão agora (podem ter sido editados depois de juntar)
+          if (prog && app) prog = { ...prog, nome: app.nome, descricao: app.descricao, icone: app.icone || prog.icone, iconeEm: app.iconeEm, editadaEm: app.editadaEm };
           if (!prog || (!valor.meta && app.versao !== valor.versao)) { await apagarDaFilaSe(chave, valor); continue; }
           if (!app && !valor.meta) { await A.apagar('fila', chave); continue; }
           E.aEnviar = { id: prog.id, versao: prog.versao, nome: prog.nome, feito: 0, total: prog.tamanho, inicio: Date.now() };
@@ -2032,7 +2052,7 @@ async function processarFila(manual = false) {
         } else if (valor.tipo === 'meta') {
           if (app) await Drive.atualizarAppJson(raiz, app);
           await A.apagar('fila', chave);
-          registar('info', `Nome e descrição de "${app?.nome || valor.id}" atualizados no Drive.`);
+          registar('info', `Nome, descrição e ícone de "${app?.nome || valor.id}" atualizados no Drive.`);
           mudou = true;
         }
       } catch (e) {
@@ -2419,7 +2439,14 @@ function novaMoldura(url) {
   velha.replaceWith(nova);
   if (url) nova.src = url;
   // 3.6: um toque dentro da app também volta a pedir o "ecrã sempre ligado" (os toques na app não chegam ao Portal)
-  nova.addEventListener('load', () => { try { nova.contentWindow.addEventListener('pointerup', aoTocarNaApp, true); } catch (e) {} });
+  // 3.7: e a vigia do "voltar" dentro da app (e conta as páginas que a app abre, para o voltar passar por elas)
+  appProf = 0;
+  nova.addEventListener('load', () => {
+    let w; try { w = nova.contentWindow; w.addEventListener('pointerup', aoTocarNaApp, true); } catch (e) { return; }
+    appProf = 0;
+    try { const ps = w.history.pushState.bind(w.history); w.history.pushState = function (...a) { appProf++; return ps(...a); }; } catch (e) {}
+    armarVigiaApp(w, nova);
+  });
 }
 function aoTocarNaApp() { if (semBloqueioAgora() && !travaEcra) manterEcra(); }
 function fecharApp() {
@@ -2464,7 +2491,66 @@ function garantirGuarda(ev) {
   history.pushState({ guarda: k + 1, app: E.appAberta || undefined }, '', urlAtual());
 }
 for (const t of ['click', 'keydown', 'touchend', 'pointerup']) document.addEventListener(t, garantirGuarda, true);
-addEventListener('popstate', () => { voltarUmPasso(); });
+addEventListener('popstate', () => { notarVoltar('histórico'); voltarUmPasso(); });
+
+// 3.7: no Android, o gesto e o botão "voltar" passam primeiro por "vigias" (CloseWatcher, Chrome 120+): é a forma
+// própria de um site responder ao voltar, sem depender do histórico (que o Chrome salta). Há uma vigia no Portal e outra
+// dentro da app aberta (o voltar vai para a moldura onde tocaste por último). Cada vigia volta a ser posta depois de usada.
+// No PC não se põem (a tecla Esc fecharia a app); aí continua o histórico.
+const COM_VIGIAS = 'CloseWatcher' in window && (/Android/i.test(navigator.userAgent) || (/Linux/i.test(navigator.userAgent) && navigator.maxTouchPoints > 0));
+const VOLTARES = [];   // os últimos "voltar" (para o diagnóstico)
+function notarVoltar(por) {
+  VOLTARES.unshift({ t: Date.now(), por, onde: !$('#ecra-bloqueio').hidden ? 'PIN' : $('dialog[open]') ? 'janela' : E.appAberta ? 'app' : 'início' });
+  VOLTARES.length = Math.min(VOLTARES.length, 12);
+}
+let ultimoFecho = 0;
+document.addEventListener('close', ev => { if (ev.target instanceof HTMLDialogElement) ultimoFecho = performance.now(); }, true);
+let vigia = null;
+function armarVigia() {
+  if (!COM_VIGIAS || vigia) return;
+  try {
+    vigia = new CloseWatcher();
+    vigia.onclose = () => {
+      vigia = null;
+      // se o mesmo "voltar" já fechou uma janela (estavam no mesmo grupo), não volta outro passo
+      if (performance.now() - ultimoFecho > 80) { notarVoltar('vigia do Portal'); voltarUmPasso(); }
+      setTimeout(armarVigia, 0);
+    };
+  } catch (e) { vigia = null; }
+}
+armarVigia();
+function armarVigiaApp(w, moldura) {
+  if (!COM_VIGIAS || !w?.CloseWatcher) return;
+  try {
+    const v = new w.CloseWatcher();
+    v.onclose = () => {
+      if ($('#moldura') !== moldura) return;   // a app já fechou
+      notarVoltar('vigia da app'); voltarUmPasso();
+      setTimeout(() => { if ($('#moldura') === moldura) armarVigiaApp(w, moldura); }, 0);
+    };
+  } catch (e) {}
+}
+// dentro de uma app: primeiro as janelas da app, depois o que a app quiser (evento "portal-voltar", Regras v4),
+// depois as páginas da app (o histórico dela); só então fecha a app
+let appProf = 0;
+function janelaDaApp() { try { return $('#moldura').contentWindow; } catch (e) { return null; } }
+function voltarNaApp() {
+  const w = janelaDaApp();
+  try {
+    if (w?.document) {
+      const dd = [...w.document.querySelectorAll('dialog[open]')];
+      if (dd.length) { const d = dd[dd.length - 1]; if (d.requestClose) d.requestClose(); else if (d.dispatchEvent(new w.Event('cancel', { cancelable: true }))) d.close(); return; }
+      let pp = []; try { pp = [...w.document.querySelectorAll(':popover-open')]; } catch (e) {}
+      if (pp.length) { pp[pp.length - 1].hidePopover(); return; }
+      const ev = new w.CustomEvent('portal-voltar', { cancelable: true });
+      w.dispatchEvent(ev);
+      if (ev.defaultPrevented) return;
+      const podeVoltar = w.navigation ? w.navigation.canGoBack : appProf > 0;
+      if (podeVoltar) { appProf = Math.max(0, appProf - 1); w.history.back(); return; }
+    }
+  } catch (e) {}
+  $('#btn-voltar').click();
+}
 function voltarUmPasso() {
   if (!$('#ecra-bloqueio').hidden || !$('#ecra-pedido').hidden) return;
   const abertos = [...$$('dialog[open]')].sort((a, b) => (+b.dataset.ordem || 0) - (+a.dataset.ordem || 0));
@@ -2475,7 +2561,7 @@ function voltarUmPasso() {
     return;
   }
   if (!$('#espera-dados').hidden) { $('#espera-cancelar').click(); return; }
-  if (E.appAberta) { $('#btn-voltar').click(); return; }
+  if (E.appAberta) { voltarNaApp(); return; }
 }
 
 /* ================= 3.5: apps com o ecrã sempre ligado (e sem bloqueio automático) ================= */
@@ -2484,7 +2570,7 @@ function voltarUmPasso() {
 let SEM_BLOQ = new Set();
 A.conf.get('semBloqueio').then(v => { SEM_BLOQ = new Set(v || []); }).catch(() => {});
 const semBloqueioAgora = () => !!E.appAberta && SEM_BLOQ.has(E.appAberta);
-let travaEcra = null, travaPedida = false, travaFalhou = false;
+let travaEcra = null, travaPedida = false, travaFalhou = false, travaMotivo = '';
 async function manterEcra() {
   if (!semBloqueioAgora() || !E.desbloqueado || document.hidden || travaEcra || travaPedida) { desenharTrava(); return; }
   if (!navigator.wakeLock) { if (!travaFalhou) { travaFalhou = true; registar('aviso', 'Ecrã sempre ligado: este browser não o permite.'); } desenharTrava(); return; }
@@ -2499,12 +2585,14 @@ async function manterEcra() {
     });
   } catch (e) {
     travaEcra = null;
+    travaMotivo = e.name + ': ' + e.message;
     if (!travaFalhou) { travaFalhou = true; registar('aviso', 'Ecrã sempre ligado: o sistema não deixou (' + e.message + '). Vê se a poupança de bateria está ligada.'); aviso('O telemóvel não deixou manter o ecrã ligado (poupança de bateria?).', { erro: true }); }
   } finally { travaPedida = false; desenharTrava(); }
 }
 function largarEcra() { try { travaEcra?.release(); } catch (e) {} travaEcra = null; desenharTrava(); }
-// na barra da app, um ☀ mostra que o ecrã está a ser mantido ligado
-function desenharTrava() { const b = $('#trava-ecra'); if (b) { b.hidden = !semBloqueioAgora(); b.classList.toggle('off', !travaEcra); b.title = travaEcra ? 'Ecrã sempre ligado' : 'Ecrã sempre ligado: o sistema não deixou'; } }
+// 3.7: sem o ☀ na barra (pedido do Bruno); o estado vê-se em Definições → Sobre → Diagnóstico
+let travaUltimo = '';
+function desenharTrava() { travaUltimo = travaEcra ? 'ligado agora' : travaFalhou ? 'o telemóvel não deixou' : semBloqueioAgora() ? 'a pedir…' : 'desligado (nenhuma app com a opção aberta)'; }
 // também ao tocar na app (alguns telemóveis só deixam depois de um toque)
 document.addEventListener('pointerup', () => aoTocarNaApp(), true);
 async function mudarSemBloqueio(id, ligar) {
@@ -2538,21 +2626,31 @@ $('#m-ecra').onchange = async ev => {
   registar('info', `${appMenu.nome}: ecrã sempre ligado ${ev.target.checked ? 'ligado' : 'desligado'} neste aparelho.`);
 };
 $('#m-atualizar').onclick = () => { $('#dlg-app').close(); abrirJuntar(appMenu); };
+let iconeEditado = null;
 $('#m-editar').onclick = () => {
   $('#e-nome').value = appMenu.nome; $('#e-desc').value = appMenu.descricao || ''; $('#erro-editar').textContent = '';
+  iconeEditado = null; $('#e-icone').value = ''; iconeEl(appMenu, $('#e-icone-prev')); $('#e-icone-tirar').hidden = !appMenu.icone;
   $('#m-acoes').hidden = true; $('#m-editar-form').hidden = false; $('#e-nome').focus();
 };
+// 3.7: mudar a imagem do ícone da app (fica igual em todos os aparelhos)
+$('#e-icone').onchange = async ev => {
+  const f = ev.target.files?.[0]; if (!f) return;
+  try { iconeEditado = await Apps.prepararIcone(f); iconeEl({ ...appMenu, icone: iconeEditado }, $('#e-icone-prev')); $('#e-icone-tirar').hidden = false; $('#erro-editar').textContent = ''; }
+  catch (e) { $('#erro-editar').textContent = 'Não consegui ler essa imagem.'; }
+};
+$('#e-icone-tirar').onclick = () => { iconeEditado = ''; iconeEl({ ...appMenu, icone: null }, $('#e-icone-prev')); $('#e-icone-tirar').hidden = true; };
 $('#e-cancelar').onclick = () => { $('#m-acoes').hidden = false; $('#m-editar-form').hidden = true; };
 $('#e-guardar').onclick = async () => {
   const nome = $('#e-nome').value.trim(), desc = $('#e-desc').value.trim();
   if (!nome) return $('#erro-editar').textContent = 'O nome não pode ficar vazio.';
   const app = await Apps.obter(appMenu.id);
   const antes = app.nome;
-  app.nome = nome; app.descricao = desc;
+  app.nome = nome; app.descricao = desc; app.editadaEm = Date.now();
+  if (iconeEditado !== null) { app.icone = iconeEditado || null; app.iconeEm = Date.now(); }
   await Apps.guardarMeta(app);
-  // se o programa já está no Drive (e não há envio pendente), atualiza só o app.json
-  if (app.drive && !(await Apps.versoesNaFila(app.id)).length) await A.gravar('fila', 'meta:' + app.id, { tipo: 'meta', id: app.id, em: Date.now() });
-  registar('info', `App "${antes}" editada: nome "${nome}".`);
+  // se o programa já está no Drive, atualiza o app.json (e o ícone); se ainda vai, vai já com estes
+  if (app.drive) await A.gravar('fila', 'meta:' + app.id, { tipo: 'meta', id: app.id, em: Date.now() });
+  registar('info', `App "${antes}" editada: nome "${nome}"${iconeEditado ? ', ícone novo' : iconeEditado === '' ? ', sem ícone próprio' : ''}.`);
   $('#dlg-app').close();
   aviso('Guardado.', { registo: false });
   await atualizarApps(); processarFila();
@@ -2570,36 +2668,65 @@ $('#m-versoes').onclick = async () => {
   if (!x) return;
   $('#dlg-app').close();
   if (E.transfApp?.id === app.id) { abrirJanelaTransf(); return; }
-  $('#v-titulo').textContent = `Versões de “${app.nome}”`;
+  mostrarVersoes(x, app);
+};
+// As versões de uma app no Drive. Cada aparelho escolhe a que usa ("Usar esta"); 3.7: o master device pode eliminar uma.
+async function mostrarVersoes(x, app) {
+  const master = podeEliminarDrive();
+  $('#v-titulo').textContent = `Versões de “${x.nome}”`;
   $('#v-texto').textContent = 'A ver as versões que estão no Drive…';
   const ul = $('#v-lista'); ul.textContent = '';
-  $('#dlg-versoes').showModal();
+  if (!$('#dlg-versoes').open) $('#dlg-versoes').showModal();
   // lê na hora a pasta "versoes" no Drive (não depende do app.json)
   let lista = null;
   if (E.online && Drive.temToken()) { try { lista = await Loja.versoesNoDrive(x); } catch (e) { tratarErroDrive(e); } }
   if (!lista) lista = x.versoes.map(n => ({ n, nome: 'v' + n, id: null }));
-  if (!lista.some(v => v.n === app.versao)) lista.push({ n: app.versao, nome: 'v' + app.versao, id: null, soAqui: true });
+  if (app && !lista.some(v => v.n === app.versao)) lista.push({ n: app.versao, nome: 'v' + app.versao, id: null, soAqui: true });
   lista.sort((a, b) => a.n - b.n);
+  const noDrive = lista.filter(v => !v.soAqui);
   const maisRecente = x.versao || Drive.maisRecente(lista.map(v => v.n), x.versoesDaApp || {});
-  $('#v-texto').textContent = lista.length > 1
-    ? 'Cada aparelho escolhe a versão que usa. Os dados da app não mudam. Toca em "Usar esta" para mudar neste aparelho.'
-    : `No Drive só existe a versão ${lista[0].n}. As versões anteriores ficam guardadas no Drive quando atualizas a app (⋯ → Atualizar) e aparecem aqui.`;
+  $('#v-texto').textContent = (lista.length > 1
+    ? (app ? 'Cada aparelho escolhe a versão que usa. Os dados da app não mudam. Toca em "Usar esta" para mudar neste aparelho.' : 'As versões desta app que estão no Drive.')
+    : `No Drive só existe a versão ${lista[0].n}. As versões anteriores ficam guardadas no Drive quando atualizas a app (⋯ → Atualizar) e aparecem aqui.`)
+    + (master && noDrive.length > 1 ? ' Como master device, podes eliminar uma versão (vai para o lixo do Drive, 30 dias).' : '');
   for (const v of [...lista].reverse()) {
     const li = document.createElement('li');
     const sp = document.createElement('span');
-    const dec = x.versoesDaApp?.['v' + v.n] || (v.n === x.versao ? x.versaoApp : null) || (v.n === app.versao ? app.versaoApp : null);
-    sp.innerHTML = `<b>Versão ${v.n}</b>${dec ? ` <small>(${String(dec).replace(/[<>&]/g, '')} da app)</small>` : ''}${v.nome !== 'v' + v.n ? ` <small class="suave">(pasta “${v.nome.replace(/[<>&]/g, '')}”)</small>` : ''}${v.n === maisRecente ? ' · a mais recente' : ''}${v.n === app.versao ? ' · <b>neste aparelho</b>' : ''}${v.soAqui ? ' · <small class="suave">não encontrada no Drive</small>' : ''}`;
+    const dec = x.versoesDaApp?.['v' + v.n] || (v.n === x.versao ? x.versaoApp : null) || (app && v.n === app.versao ? app.versaoApp : null);
+    sp.innerHTML = `<b>Versão ${v.n}</b>${dec ? ` <small>(${String(dec).replace(/[<>&]/g, '')} da app)</small>` : ''}${v.nome !== 'v' + v.n ? ` <small class="suave">(pasta “${v.nome.replace(/[<>&]/g, '')}”)</small>` : ''}${v.n === maisRecente ? ' · a mais recente' : ''}${app && v.n === app.versao ? ' · <b>neste aparelho</b>' : ''}${v.soAqui ? ' · <small class="suave">não encontrada no Drive</small>' : ''}`;
     li.appendChild(sp);
-    if (v.n !== app.versao && !v.soAqui) {
+    if (app && v.n !== app.versao && !v.soAqui) {
       const b = document.createElement('button'); b.className = 'btn pequeno'; b.type = 'button'; b.textContent = 'Usar esta';
       b.onclick = () => { $('#dlg-versoes').close(); transferirDaDrive(x, v.n, app, v.id); };
       li.appendChild(b);
     }
+    if (master && !v.soAqui && noDrive.length > 1) {
+      const b = document.createElement('button'); b.className = 'btn pequeno perigo'; b.type = 'button'; b.textContent = 'Eliminar';
+      b.dataset.versao = v.n;
+      b.onclick = () => eliminarVersao(x, v.n, dec);
+      li.appendChild(b);
+    }
     ul.appendChild(li);
   }
-  const vs = lista.filter(v => !v.soAqui).map(v => v.n);
+  const vs = noDrive.map(v => v.n);
   if (vs.length) x.versoes = [...new Set(vs)].sort((a, b) => a - b);
-};
+}
+// 3.7: eliminar UMA versão de uma app do Drive (só o master device). Pede a palavra-passe de eliminação.
+async function eliminarVersao(x, n, dec) {
+  if (!podeEliminarDrive()) { aviso('Só o master device elimina versões do Drive.', { erro: true }); return; }
+  if (!E.online || !Drive.temToken()) { aviso('Para eliminar no Drive é preciso internet e ligar ao Drive.', { erro: true, acao: { texto: 'Ligar', fn: () => ligarGoogle() } }); return; }
+  let cod;
+  try { cod = (await lerCodigoEliminacao()).c; } catch (e) { tratarErroDrive(e); return; }
+  $('#dlg-versoes').close();
+  elModo = 'versao'; elCod = cod; elCriar = !cod;
+  const rot = dec || 'v' + n;
+  $('#dlg-eliminar').dataset.app = x.id; $('#dlg-eliminar').dataset.versao = n; $('#dlg-eliminar').dataset.rotulo = rot;
+  const local = E.apps.find(a => a.id === x.id);
+  prepararDlgEliminar({ titulo: `Eliminar a versão ${rot} de “${x.nome}”`, rotulo: `Escreve a versão para confirmar: ${rot}`, botao: 'Eliminar esta versão',
+    texto: `<p>A versão ${n}${dec ? ' (' + String(dec).replace(/[<>&]/g, '') + ' da app)' : ''} vai para o lixo do Google Drive (30 dias). As outras versões e os dados da app ficam.</p>`
+      + (n === x.versao ? '<p><b>É a versão mais recente:</b> passa a ser usada a mais alta das que ficam.</p>' : '')
+      + (local?.versao === n ? '<p>É a que usas neste aparelho: continua aqui até mudares (⋯ → Versão ativa).</p>' : '') });
+}
 // Eliminar de vez: no Drive (lixo, 30 dias) e neste aparelho. Pede o nome da app e a palavra-passe de eliminação.
 let elTentativas = 0, elEsperaAte = 0, elCriar = false, elModo = 'app', elCod = null;
 // A palavra-passe de eliminação: do Drive (se der) ou a cópia guardada neste aparelho
@@ -2620,7 +2747,7 @@ function prepararDlgEliminar({ titulo, texto, rotulo, botao }) {
   $('#el-rot-nome').textContent = rotulo;
   $('#el-criar').hidden = !elCriar; $('#el-entrar').hidden = elCriar || !elCod;
   $('#el-ok').textContent = botao;
-  $('#dlg-eliminar').classList.toggle('perigo-drive', elModo === 'app');   // 3.4: eliminar do Drive tem um aspeto mais perigoso
+  $('#dlg-eliminar').classList.toggle('perigo-drive', elModo === 'app' || elModo === 'versao');   // 3.4: eliminar do Drive tem um aspeto mais perigoso
   $('#dlg-eliminar').showModal(); $('#el-nome').focus();
 }
 // 3.4: eliminar uma app do Drive só no master device (Definições → Este aparelho → Eliminar do Drive)
@@ -2663,7 +2790,9 @@ $('#form-eliminar').onsubmit = async ev => {
   const repor = elModo === 'repor';
   const app = repor ? null : (E.apps.find(a => a.id === $('#dlg-eliminar').dataset.app) || E.loja.find(a => a.id === $('#dlg-eliminar').dataset.app));
   if (!repor && !app) return $('#dlg-eliminar').close();
-  if (repor ? $('#el-nome').value.trim().toUpperCase() !== 'REPOR' : $('#el-nome').value.trim() !== app.nome) return erro(repor ? 'Escreve REPOR.' : 'O nome não é igual ao da app.');
+  const umaVersao = elModo === 'versao';
+  if (umaVersao) { if ($('#el-nome').value.trim().replace(/^v(?=\d)/i, '') !== String($('#dlg-eliminar').dataset.rotulo).replace(/^v(?=\d)/i, '')) return erro('A versão não é igual.'); }
+  else if (repor ? $('#el-nome').value.trim().toUpperCase() !== 'REPOR' : $('#el-nome').value.trim() !== app.nome) return erro(repor ? 'Escreve REPOR.' : 'O nome não é igual ao da app.');
   if (Date.now() < elEsperaAte) return erro(`Demasiadas tentativas. Espera ${Math.ceil((elEsperaAte - Date.now()) / 1000)} s.`);
   $('#el-ok').disabled = true;
   try {
@@ -2697,6 +2826,23 @@ $('#form-eliminar').onsubmit = async ev => {
     }
     const raiz = await garantirRaiz();
     if (!podeEliminarDrive()) return erro('Só o master device elimina apps do Drive.');
+    if (umaVersao) {
+      const n = +$('#dlg-eliminar').dataset.versao, rot = $('#dlg-eliminar').dataset.rotulo;
+      erro('A eliminar…');
+      let r;
+      try { r = await Drive.eliminarVersao(raiz, app.id, n); }
+      catch (e) { if (e.code === 'ultima') return erro('Não: ' + e.message + '.'); throw e; }
+      // a cópia dessa versão à espera neste aparelho (se houver) também sai
+      await caches.delete(`fila:${app.id}:v${n}`).catch(() => {});
+      registar('aviso', `${app.nome}: versão ${n} (${rot}) eliminada do Drive (lixo, 30 dias). Mais recente agora: versão ${r.atual}.`);
+      historicoTransf({ dir: 'up', o: `${app.nome}: versão ${n} (${rot}) eliminada (lixo do Drive)`, bytes: 0, ms: 0, ok: true });
+      $('#dlg-eliminar').close();
+      aviso(`Versão ${rot} de “${app.nome}” eliminada. Está no lixo do Drive durante 30 dias.`, { registo: false });
+      await verLoja(true).catch(() => {});
+      const x = E.loja.find(y => y.id === app.id);
+      if (x) mostrarVersoes(x, E.apps.find(a => a.id === app.id) || null);
+      return;
+    }
     erro('A eliminar…');
     const noDrive = await Loja.eliminarDoDrive(raiz, app.id);
     if (E.apps.some(a => a.id === app.id)) await apagarLocal(app, 'eliminada de vez');
@@ -2765,12 +2911,12 @@ let J = null;
 function abrirJuntar(app = null) {
   if (aplicarBloqueioVersao()) return;
   verificarSeNecessario(15000);
-  J = { app, prep: null, icone: app?.icone || null, aTrabalhar: false, forcarNova: false };
+  J = { app, prep: null, pacote: null, icone: app?.icone || null, aTrabalhar: false, forcarNova: false };
   $('#juntar-titulo').textContent = app ? `Atualizar “${app.nome}”` : 'Juntar app nova';
-  $('#juntar-ajuda').textContent = app ? 'Escolhe a versão nova: pasta, .zip ou index.html.' : 'Escolhe a pasta da app, um .zip ou o index.html.';
+  $('#juntar-ajuda').textContent = app ? 'Escolhe a versão nova: pasta, .zip ou index.html. Um .zip com várias versões também serve.' : 'Escolhe a pasta da app, um .zip ou o index.html. Um .zip com várias versões também serve.';
   $('#btn-juntar-ok').textContent = app ? 'Atualizar' : 'Juntar';
   $('#btn-juntar-ok').disabled = true;
-  for (const id of ['#juntar-resumo', '#juntar-campos', '#juntar-prog', '#juntar-existe', '#juntar-diferente']) $(id).hidden = true;
+  for (const id of ['#juntar-resumo', '#juntar-versao', '#juntar-campos', '#juntar-prog', '#juntar-existe', '#juntar-diferente']) $(id).hidden = true;
   $('#juntar-escolha').hidden = false;
   $('#erro-juntar').textContent = '';
   $('#in-pasta').value = ''; $('#in-fich').value = ''; $('#in-icone').value = ''; $('#juntar-confirmo').checked = false;
@@ -2791,7 +2937,14 @@ function pareceMesma(prep, app) {
   if (prep.portalApp && prep.portalApp === app.id) return true;
   return !!prep.titulo && (Apps.slug(prep.titulo) === app.id || norm(prep.titulo) === norm(app.nome));
 }
+const mesmaApp = (a, b) => (a.portalApp && b.portalApp) ? a.portalApp === b.portalApp : norm(a.titulo) === norm(b.titulo);
 function mostrarResumo() {
+  if (J.pacote) {
+    const boas = J.pacote.filter(x => x.prep);
+    $('#juntar-resumo').textContent = `.zip com ${J.pacote.length} versões de “${J.prep.titulo || J.prep.portalApp || 'app'}” · ${tam(boas.reduce((s, x) => s + x.prep.tamanho, 0))}`;
+    $('#juntar-resumo').hidden = false;
+    return;
+  }
   const p = J.prep, outros = p.ficheiros.length - 1;
   const pastas = new Set(p.ficheiros.filter(f => f.path.includes('/')).map(f => f.path.split('/')[0]));
   $('#juntar-resumo').textContent = `index.html${outros ? ` + ${outros} ficheiro${outros === 1 ? '' : 's'}` : ''}${pastas.size ? ` (pastas: ${[...pastas].join(', ')})` : ''} · ${tam(p.tamanho)}${p.portalVersao ? ` · versão ${p.portalVersao} da app` : ''}`;
@@ -2799,9 +2952,10 @@ function mostrarResumo() {
 }
 function avaliarEscolha() {
   $('#juntar-existe').hidden = true; $('#juntar-diferente').hidden = true; $('#juntar-campos').hidden = true;
-  $('#btn-juntar-ok').disabled = true;
+  $('#btn-juntar-ok').disabled = true; $('#juntar-versao').hidden = true;
   if (!J.prep) return;
   mostrarResumo();
+  const fim = () => desenharVersaoJuntar().catch(() => {});
   if (!J.app) {
     const ex = appExistente(J.prep);
     if (ex && !J.forcarNova) {
@@ -2812,6 +2966,7 @@ function avaliarEscolha() {
       t.querySelector('b').textContent = ex.nome;
       $('#juntar-existe-txt').appendChild(t);
       $('#juntar-existe').hidden = false;
+      fim();
       return;
     }
     if (!$('#j-nome').value) $('#j-nome').value = J.prep.titulo || '';
@@ -2827,11 +2982,12 @@ function avaliarEscolha() {
       $('#btn-juntar-ok').disabled = !$('#juntar-confirmo').checked;
     } else $('#btn-juntar-ok').disabled = false;
   }
+  fim();
 }
 $('#juntar-confirmo').onchange = () => { $('#btn-juntar-ok').disabled = !$('#juntar-confirmo').checked; };
 $('#juntar-ir-atualizar').onclick = () => {
-  const prep = J.prep, ex = J.existente;
-  abrirJuntar(ex); J.prep = prep;
+  const prep = J.prep, pacote = J.pacote, ex = J.existente;
+  abrirJuntar(ex); J.prep = prep; J.pacote = pacote;
   $('#juntar-escolha').hidden = true;
   avaliarEscolha();
 };
@@ -2847,7 +3003,17 @@ async function aoEscolher(ev) {
   $('#juntar-resumo').hidden = false;
   $('#juntar-resumo').textContent = 'A ler os ficheiros…';
   try {
-    J.prep = await Apps.prepararFicheiros(lista);
+    J.pacote = null;
+    const pac = await Apps.prepararPacote(lista);
+    if (pac) {
+      const boas = pac.filter(x => x.prep);
+      if (!boas.length) throw new Error('Não consegui ler nenhuma das versões do .zip: ' + pac.map(x => `${x.nome} (${x.erro})`).join('; '));
+      boas.sort((a, b) => cmpDec(a.prep.portalVersao, b.prep.portalVersao));
+      const ref = boas[boas.length - 1].prep;
+      const outra = boas.find(x => !mesmaApp(x.prep, ref));
+      if (outra) throw new Error(`Este .zip tem versões de apps diferentes (“${ref.titulo || ref.portalApp}” e “${outra.prep.titulo || outra.prep.portalApp}”). Põe só versões da mesma app.`);
+      J.pacote = pac; J.prep = ref;
+    } else J.prep = await Apps.prepararFicheiros(lista);
     J.forcarNova = false;
     avaliarEscolha();
   } catch (e) {
@@ -2875,6 +3041,101 @@ function novaOuDoDrive(nome) {
   if (d) return { id: d.id, nome: d.nome, descricao: d.descricao, icone: J.icone, versao: d.versao + 1, criadaEm: Date.now() };
   return { id: Apps.idLivre(Apps.slug(nome), [...E.apps, ...E.loja]), nome, descricao: $('#j-desc').value.trim(), icone: J.icone, versao: 1, criadaEm: Date.now() };
 }
+// 3.4/3.7: as versões que já existem de uma app: [número do Portal, versão declarada pela app] (Drive, aparelho, fila)
+async function conhecidasDe(id) {
+  const out = [];
+  if (!id) return out;
+  const ativaAntes = await Apps.obter(id), naLoja = E.loja.find(x => x.id === id), naFila = await Apps.versoesNaFila(id);
+  if (naLoja) for (const n of naLoja.versoes) out.push([n, naLoja.versoesDaApp?.['v' + n] || (n === naLoja.versao ? naLoja.versaoApp : null)]);
+  if (ativaAntes) out.push([ativaAntes.versao, ativaAntes.versaoApp]);
+  for (const f of naFila) out.push([f.versao, f.meta?.versaoApp ?? (f.versao === ativaAntes?.versao ? ativaAntes?.versaoApp : null)]);
+  return out;
+}
+const temNumero = d => !!d && /\d/.test(d);
+const cmpDec = (a, b) => temNumero(a) && temNumero(b) ? Drive.compararVersoesApp(a, b) : temNumero(a) ? 1 : temNumero(b) ? -1 : 0;
+// o que acontece a uma versão declarada, dado o que já existe: 'repetida' | 'antiga' | 'nova'
+function destinoVersao(dec, decs, temApp) {
+  if (dec && decs.some(d => d && String(d).trim() === String(dec).trim())) return 'repetida';
+  const maisAlta = decs.filter(temNumero).reduce((m, d) => (!m || Drive.compararVersoesApp(d, m) > 0 ? d : m), null);
+  if (!temApp || !temNumero(dec) || !maisAlta || Drive.compararVersoesApp(dec, maisAlta) > 0) return 'nova';
+  return 'antiga';
+}
+// 3.7: mostra, antes de confirmar, que versão vem no que escolheste e o que lhe vai acontecer
+async function desenharVersaoJuntar() {
+  const caixa = $('#juntar-versao'); caixa.textContent = ''; caixa.hidden = true;
+  if (!J?.prep) return;
+  // a lista do Drive pode estar desatualizada (por exemplo, logo depois de enviar outras versões)
+  if (E.online && Drive.temToken()) { try { E.loja = await Loja.listar(await garantirRaiz()); E.lojaEm = Date.now(); } catch (e) {} }
+  if (!J?.prep) return;
+  const alvo = J.app;
+  const conhecidas = await conhecidasDe(alvo?.id || (!J.forcarNova ? E.loja.find(x => pareceMesma(J.prep, x))?.id : null));
+  const decs = conhecidas.map(([, d]) => d);
+  const usada = alvo ? (await Apps.obter(alvo.id))?.versaoApp : null;
+  const versoes = J.pacote ? J.pacote.filter(x => x.prep).map(x => x.prep).sort((a, b) => cmpDec(a.portalVersao, b.portalVersao)) : [J.prep];
+  const TXT = { repetida: 'já está guardada: não se guarda outra vez', antiga: 'é mais antiga: fica guardada como versão antiga (não passa a ser a usada)', nova: 'passa a ser a usada' };
+  const linhas = [];
+  let temApp = !!alvo || conhecidas.length > 0, novas = 0;
+  for (const p of versoes) {
+    const dec = p.portalVersao;
+    const d = destinoVersao(dec, decs, temApp);
+    if (d !== 'repetida') { novas++; decs.push(dec); }
+    temApp = true;
+    linhas.push([dec, d]);
+  }
+  // no pacote, só a mais alta das novas acaba a ser a usada
+  if (J.pacote) { let ultima = -1; linhas.forEach(([, d], k) => { if (d === 'nova') ultima = k; }); linhas.forEach((l, k) => { if (l[1] === 'nova' && k !== ultima) l[1] = 'passa'; }); }
+  TXT.passa = 'guarda-se (há outra mais recente no .zip)';
+  const h = document.createElement('p');
+  if (!J.pacote) {
+    const [dec, d] = linhas[0];
+    h.innerHTML = dec ? 'Versão da app: <b class="v-dec"></b>' : '<b>A app não diz a versão</b> (falta <code>portal-versao</code>).';
+    if (dec) h.querySelector('.v-dec').textContent = dec;
+    if (usada) h.append(` · agora usas a ${usada}`);
+    const q = document.createElement('p'); q.className = 'v-destino ' + d; q.textContent = dec ? (d === 'repetida' ? '⚠ Esta versão ' : 'Esta versão ') + TXT[d] + '.' : 'Fica como versão nova.';
+    caixa.append(h, q);
+  } else {
+    h.innerHTML = `<b>${versoes.length} versões</b> neste .zip${usada ? ` · agora usas a ${String(usada).replace(/[<>&]/g, '')}` : ''}:`;
+    const ul = document.createElement('ul'); ul.className = 'v-lista';
+    for (const [dec, d] of linhas) { const li = document.createElement('li'); li.className = 'v-destino ' + d; li.textContent = `${dec || 'sem versão'} — ${TXT[d]}`; ul.appendChild(li); }
+    for (const x of J.pacote.filter(x => x.erro)) { const li = document.createElement('li'); li.className = 'v-destino erro'; li.textContent = `${x.nome} — não consegui ler (${x.erro})`; ul.appendChild(li); }
+    caixa.append(h, ul);
+  }
+  caixa.hidden = false;
+  J.semNovas = novas === 0;
+}
+// Guarda UMA versão (o que antes estava todo no botão Juntar/Atualizar). Devolve { tipo, meta, maisAlta, bib }.
+async function guardarVersao(prep, alvo, nome, barra) {
+  const meta = alvo ? { ...alvo, versaoFixada: undefined } : novaOuDoDrive(nome);
+  if (prep.portalApp) meta.portalApp = prep.portalApp;
+  meta.versaoApp = prep.portalVersao || null;
+  delete meta.naoEnviado;
+  const conhecidas = await conhecidasDe(meta.id);
+  const naLoja = E.loja.find(x => x.id === meta.id);
+  const naFila = await Apps.versoesNaFila(meta.id);
+  const igual = meta.versaoApp ? conhecidas.find(([, d]) => d && String(d).trim() === String(meta.versaoApp).trim()) : null;
+  if (igual && alvo) return { tipo: 'repetida', meta, igual };
+  if (igual && !alvo && naLoja) {
+    // juntar neste aparelho uma app que já está no Drive com a mesma versão: fica instalada aqui, sem criar uma versão nova
+    meta.versao = igual[0]; meta.drive = { pasta: naLoja.pasta, versao: igual[0], em: Date.now() }; meta.arrumado = true;
+    barra('A guardar neste aparelho…', 0);
+    await Apps.instalar(meta, prep.ficheiros, (f, t) => barra(`A guardar neste aparelho… ${tam(f)} de ${tam(t)}`, t ? f / t : 1));
+    await Apps.guardarBibliotecas(prep.html);
+    return { tipo: 'instalada', meta, igual };
+  }
+  meta.versao = Math.max(0, ...conhecidas.map(([n]) => +n || 0), alvo ? 0 : meta.versao - 1) + 1;
+  const declaradas = conhecidas.map(([, d]) => d).filter(temNumero);
+  const maisAlta = declaradas.reduce((m, d) => (!m || Drive.compararVersoesApp(d, m) > 0 ? d : m), null);
+  const ativa = !alvo || !temNumero(meta.versaoApp) || !maisAlta || Drive.compararVersoesApp(meta.versaoApp, maisAlta) > 0;
+  barra(`A guardar neste aparelho${meta.versaoApp ? ' (' + meta.versaoApp + ')' : ''}…`, 0);
+  await Apps.instalar(meta, prep.ficheiros, (f, t) => barra(`A guardar neste aparelho${meta.versaoApp ? ' (' + meta.versaoApp + ')' : ''}… ${tam(f)} de ${tam(t)}`, t ? f / t : 1),
+    { ativa, manter: naFila.map(f => f.versao) });
+  const { blob, ...semBlob } = meta;
+  await A.gravar('fila', Apps.chaveFila(meta.id, meta.versao), { tipo: 'programa', id: meta.id, versao: meta.versao, meta: semBlob, ativa, em: Date.now() });
+  await A.apagar('fila', 'meta:' + meta.id);
+  barra('A guardar as bibliotecas externas…', 1);
+  const bib = await Apps.guardarBibliotecas(prep.html);
+  return { tipo: ativa ? 'nova' : 'antiga', meta, maisAlta, bib };
+}
 $('#btn-juntar-ok').onclick = async () => {
   if (!J?.prep || J.aTrabalhar) return;
   const nome = J.app ? J.app.nome : $('#j-nome').value.trim();
@@ -2885,55 +3146,41 @@ $('#btn-juntar-ok').onclick = async () => {
   const barra = (txt, f) => { prog.querySelector('div').style.width = (f * 100).toFixed(1) + '%'; prog.querySelector('span').textContent = txt; };
   try {
     if (E.online && Drive.temToken()) { try { E.loja = await Loja.listar(await garantirRaiz()); E.lojaEm = Date.now(); } catch (e) {} }
-    const meta = J.app ? { ...J.app, versaoFixada: undefined } : novaOuDoDrive(nome);
-    if (J.prep.portalApp) meta.portalApp = J.prep.portalApp;
-    meta.versaoApp = J.prep.portalVersao || null;
-    delete meta.naoEnviado;
-    // 3.4: o número de versão é o seguinte a tudo o que já existe (no Drive, neste aparelho e na fila para o Drive);
-    // a versão declarada pela app decide se esta passa a ser a usada ou se fica como versão antiga
-    const ativaAntes = J.app ? await Apps.obter(J.app.id) : null;
-    const naLoja = E.loja.find(x => x.id === meta.id);
-    const naFila = await Apps.versoesNaFila(meta.id);
-    const conhecidas = [];   // [número, versão declarada]
-    if (naLoja) { for (const n of naLoja.versoes) conhecidas.push([n, naLoja.versoesDaApp?.['v' + n] || (n === naLoja.versao ? naLoja.versaoApp : null)]); }
-    if (ativaAntes) conhecidas.push([ativaAntes.versao, ativaAntes.versaoApp]);
-    for (const f of naFila) conhecidas.push([f.versao, f.meta?.versaoApp ?? (f.versao === ativaAntes?.versao ? ativaAntes?.versaoApp : null)]);
-    const igual = meta.versaoApp ? conhecidas.find(([, d]) => d && String(d).trim() === String(meta.versaoApp).trim()) : null;
-    if (igual && J.app) throw Object.assign(new Error(`a versão ${meta.versaoApp} desta app já está guardada (versão ${igual[0]} do Portal). Não substituí nada.`), { code: 'repetida' });
-    if (igual && !J.app && naLoja) {
-      // juntar neste aparelho uma app que já está no Drive com a mesma versão: fica instalada aqui, sem criar uma versão nova
-      meta.versao = igual[0]; meta.drive = { pasta: naLoja.pasta, versao: igual[0], em: Date.now() }; meta.arrumado = true;
-      barra('A guardar neste aparelho…', 0);
-      await Apps.instalar(meta, J.prep.ficheiros, (f, t) => barra(`A guardar neste aparelho… ${tam(f)} de ${tam(t)}`, t ? f / t : 1));
-      await Apps.guardarBibliotecas(J.prep.html);
+    if (J.pacote) {
+      // 3.7: várias versões de uma vez: uma de cada vez, da mais antiga para a mais recente (a fila leva-as pela ordem)
+      const versoes = J.pacote.filter(x => x.prep).map(x => x.prep).sort((a, b) => cmpDec(a.portalVersao, b.portalVersao));
+      let alvo = J.app;
+      const feitas = [], repetidas = [];
+      for (const [k, p] of versoes.entries()) {
+        const r = await guardarVersao(p, alvo, nome, (t, f) => barra(`${k + 1} de ${versoes.length}: ${t}`, (k + f) / versoes.length));
+        (r.tipo === 'repetida' ? repetidas : feitas).push(p.portalVersao || '?');
+        alvo = (await Apps.obter(r.meta.id)) || alvo;
+      }
       J.aTrabalhar = false; $('#dlg-juntar').close();
-      registar('info', `${nome}: a versão ${meta.versaoApp} já estava no Drive (versão ${igual[0]}); ficou instalada neste aparelho, sem criar uma versão nova.`);
+      const ativa = alvo ? (await Apps.obter(alvo.id))?.versaoApp : null;
+      registar('info', `${nome}: ${feitas.length} versão(ões) do .zip guardadas (${feitas.join(', ') || 'nenhuma'})${repetidas.length ? `; já existiam: ${repetidas.join(', ')}` : ''}. Em uso: ${ativa || '?'}.`);
+      aviso(`${nome}: ${feitas.length} versõ${feitas.length === 1 ? 'ão guardada' : 'es guardadas'}${repetidas.length ? ` (${repetidas.length} já existia${repetidas.length === 1 ? '' : 'm'})` : ''}. Em uso: ${ativa || '?'}. Vão para o Drive uma de cada vez.`, { ms: 9000, registo: false });
+      await atualizarApps(); processarFila();
+      return;
+    }
+    const r = await guardarVersao(J.prep, J.app, nome, barra);
+    if (r.tipo === 'repetida') throw Object.assign(new Error(`a versão ${r.meta.versaoApp} desta app já está guardada (versão ${r.igual[0]} do Portal). Não substituí nada.`), { code: 'repetida' });
+    J.aTrabalhar = false;
+    $('#dlg-juntar').close();
+    const meta = r.meta;
+    if (r.tipo === 'instalada') {
+      registar('info', `${nome}: a versão ${meta.versaoApp} já estava no Drive (versão ${r.igual[0]}); ficou instalada neste aparelho, sem criar uma versão nova.`);
       aviso(`${nome}: esta versão (${meta.versaoApp}) já estava no Drive. Ficou instalada neste aparelho, sem criar uma versão nova.`, { ms: 8000, registo: false });
       await atualizarApps(); processarFila();
       return;
     }
-    meta.versao = Math.max(0, ...conhecidas.map(([n]) => +n || 0), J.app ? 0 : meta.versao - 1) + 1;
-    const declaradas = conhecidas.map(([, d]) => d).filter(d => d && /\d/.test(d));
-    const maisAlta = declaradas.reduce((m, d) => (!m || Drive.compararVersoesApp(d, m) > 0 ? d : m), null);
-    const ativa = !J.app || !meta.versaoApp || !/\d/.test(meta.versaoApp) || !maisAlta || Drive.compararVersoesApp(meta.versaoApp, maisAlta) > 0;
-    barra('A guardar neste aparelho…', 0);
-    await Apps.instalar(meta, J.prep.ficheiros, (f, t) => barra(`A guardar neste aparelho… ${tam(f)} de ${tam(t)}`, t ? f / t : 1),
-      { ativa, manter: naFila.map(f => f.versao) });
-    const { blob, ...semBlob } = meta;
-    await A.gravar('fila', Apps.chaveFila(meta.id, meta.versao), { tipo: 'programa', id: meta.id, versao: meta.versao, meta: semBlob, ativa, em: Date.now() });
-    await A.apagar('fila', 'meta:' + meta.id);
-    J.ativa = ativa; J.maisAlta = maisAlta;
-    barra('A guardar as bibliotecas externas…', 1);
-    const bib = await Apps.guardarBibliotecas(J.prep.html);
-    J.aTrabalhar = false;
-    $('#dlg-juntar').close();
     const qual = `versão ${meta.versao}${meta.versaoApp ? ', ' + meta.versaoApp + ' da app' : ''}`;
-    if (J.ativa) {
+    if (r.tipo === 'nova') {
       registar('info', `${J.app ? 'Atualizada' : 'Juntada'}: ${nome} (${qual}).`);
-      aviso(`${J.app ? 'Atualizada' : 'Juntada'}: ${nome}.` + (bib.falhas ? ` ${bib.falhas} biblioteca(s) externa(s) não foram guardadas (sem internet?): abre a app uma vez com internet.` : ''), { registo: false });
+      aviso(`${J.app ? 'Atualizada' : 'Juntada'}: ${nome}${meta.versaoApp ? ' ' + meta.versaoApp : ''}.` + (r.bib.falhas ? ` ${r.bib.falhas} biblioteca(s) externa(s) não foram guardadas (sem internet?): abre a app uma vez com internet.` : ''), { registo: false });
     } else {
-      registar('info', `${nome}: guardada a ${qual} como versão antiga (a usada continua a ser a ${J.maisAlta}). Vai para o Drive.`);
-      aviso(`${nome}: a ${meta.versaoApp} é mais antiga do que a ${J.maisAlta}. Ficou guardada como versão antiga (vai para o Drive); continuas a usar a ${J.maisAlta}.`, { ms: 9000, registo: false });
+      registar('info', `${nome}: guardada a ${qual} como versão antiga (a usada continua a ser a ${r.maisAlta}). Vai para o Drive.`);
+      aviso(`${nome}: a ${meta.versaoApp} é mais antiga do que a ${r.maisAlta}. Ficou guardada como versão antiga (vai para o Drive); continuas a usar a ${r.maisAlta}.`, { ms: 9000, registo: false });
     }
     await atualizarApps();
     processarFila();
@@ -3065,7 +3312,12 @@ function desenharEliminarDrive() {
     const sp = document.createElement('span'); sp.textContent = app.nome + (E.apps.some(a => a.id === app.id) ? '' : ' (não está neste aparelho)');
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn pequeno perigo forte'; b.textContent = 'Eliminar do Drive…';
     b.onclick = () => eliminarDoDrive(app);
-    li.append(sp, b); ul.appendChild(li);
+    // 3.7: eliminar só uma versão
+    const x = E.loja.find(y => y.id === app.id);
+    const bv = document.createElement('button'); bv.type = 'button'; bv.className = 'btn pequeno perigo'; bv.textContent = 'Versões…';
+    bv.hidden = !x || x.versoes.length < 2;
+    bv.onclick = () => { const y = E.loja.find(z => z.id === app.id); if (y) mostrarVersoes(y, E.apps.find(a => a.id === app.id) || null); };
+    li.append(sp, bv, b); ul.appendChild(li);
   }
 }
 async function desenharAparelho() {
@@ -3126,6 +3378,7 @@ async function desenharSobre() {
   fe.textContent = difer.length
     ? `Atualização incompleta! Estes ficheiros não estão na versão certa: ${difer.map(([f, v]) => `${f} (tem ${v}, devia ter ${ESPERADO[f]})`).join(', ')}. Envia-os outra vez para a pasta certa no GitHub.`
     : 'Todos os ficheiros estão na versão certa: ' + Object.entries(vf).map(([f, v]) => `${f} ${v}`).join(' · ');
+  desenharDiagnostico();
   const nv = $('#d-novidades'); nv.textContent = '';
   for (const n of NOVIDADES) {
     const a = document.createElement('article');
@@ -3134,6 +3387,22 @@ async function desenharSobre() {
     const t = document.createElement('p'); t.textContent = n.texto;
     a.append(h, d, t); nv.appendChild(a);
   }
+}
+function desenharDiagnostico() {
+  const ua = navigator.userAgent, chrome = ua.match(/Chrome\/(\d+)/)?.[1];
+  const modo = ['standalone', 'fullscreen', 'minimal-ui'].find(m => matchMedia(`(display-mode: ${m})`).matches) || 'browser';
+  const linhas = [
+    ['Browser', chrome ? `Chrome ${chrome}` : ua.slice(0, 60)],
+    ['Sistema', /Android/i.test(ua) ? 'Android' + (ua.match(/Android ([\d.]+)/)?.[1] ? ' ' + ua.match(/Android ([\d.]+)/)[1] : '') : (navigator.userAgentData?.platform || navigator.platform || '?')],
+    ['Aberto como', modo === 'browser' ? 'site no browser' : 'app instalada (' + modo + ')'],
+    ['Voltar por vigias', COM_VIGIAS ? 'sim (CloseWatcher)' : 'CloseWatcher' in window ? 'não (só no Android)' : 'não (este browser não tem)'],
+    ['Guardas no histórico', `${+history.state?.guarda || 0} (histórico com ${history.length} entradas)`],
+    ['Ecrã sempre ligado', navigator.wakeLock ? travaUltimo || 'pronto' : 'este browser não o permite'],
+  ];
+  if (travaMotivo) linhas.push(['Motivo (ecrã)', travaMotivo]);
+  linhas.push(['Últimos "voltar"', VOLTARES.length ? VOLTARES.slice(0, 6).map(v => `${new Date(v.t).toLocaleTimeString('pt-PT')} ${v.por} (${v.onde})`).join(' · ') : 'nenhum desde que o Portal abriu']);
+  const ul = $('#d-diag'); ul.textContent = '';
+  for (const [k, v] of linhas) { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = k; li.append(b, ' ' + v); ul.appendChild(li); }
 }
 // --- histórico
 function filtrarHistorico(l) {
