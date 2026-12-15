@@ -2,7 +2,7 @@
 import * as Drive from './drive.js';
 import * as Apps from './apps.js';
 
-export const V = '3.7';
+export const V = '3.8';
 const PASTA = 'application/vnd.google-apps.folder';
 const numV = n => parseInt(String(n).replace(/^v/i, ''), 10);
 
@@ -97,7 +97,7 @@ async function acabar(T) {
   const meta = {
     ...(local || {}),
     id: entrada.id, nome: local?.nome || entrada.nome, descricao: local?.descricao ?? entrada.descricao,
-    icone: icone || local?.icone || null, versao, versaoApp: versao === entrada.versao ? entrada.versaoApp : (local?.versaoApp || null),
+    icone: icone || local?.icone || null, versao, versaoApp: entrada.versoesDaApp?.['v' + versao] || (versao === entrada.versao ? entrada.versaoApp : null),   // 3.8: a versão da app desta versão (antes ficava a do aparelho)
     portalApp: entrada.portalApp || local?.portalApp || null, criadaEm: local?.criadaEm || Date.now(),
     drive: { pasta: entrada.pasta, versao, em: Date.now() }, arrumado: true, daDrive: true,
   };

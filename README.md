@@ -1,4 +1,4 @@
-# Portal — LEIA-ME (versão 3.7)
+# Portal — LEIA-ME (versão 3.8)
 
 > Guia completo e ilustrado: os PDFs "Portal - Guias". Este ficheiro é o resumo técnico.
 
@@ -8,6 +8,7 @@ O Portal abre e gere as tuas apps (as que fazes nos chats do Claude). Guarda tud
 
 | Versão | Data | Título | O que mudou |
 |---|---|---|---|
+| 3.8 | 15/12/2026 | Version names, text size 75-125% | As versões das apps aparecem pelo número da app (2.1, 1.9…) nas Versões ativas, no início, no menu ⋯, nas transferências e ao eliminar; "v5" só quando a app não diz a sua. Tamanho da letra de 75% a 125% (11 botões; valores antigos passam ao mais próximo). Novidades em listas de 10 versões. Revisão: ao mudar para uma versão mais antiga, o número da versão da app passa a ser o dessa versão (antes ficava o da mais recente). |
 | 3.7 | 14/12/2026 | Back inside apps, versions, app icon | Voltar no Android pela forma própria do Chrome (CloseWatcher), no Portal e dentro da app aberta; dentro da app: janelas da app, depois o evento `portal-voltar` (Regras v4, regra 9), depois as páginas da app, e só então fecha. Sem o ☀; Diagnóstico em Definições → Sobre. Juntar/Atualizar mostram a versão que vem e o que lhe acontece. .zip com várias versões (pastas, .html soltos ou .zips), guardadas pela ordem. O master device elimina uma versão (palavra-passe de eliminação). ⋯ → Editar: mudar ou tirar a imagem do ícone (igual em todos os aparelhos). |
 | 3.6 | 14/12/2026 | Faster start, back button fixed | Entrar no Portal é muito mais rápido: num aparelho que já estava aprovado, o início aparece logo depois do PIN e a confirmação no Drive (aprovação, chaves, logótipo) faz-se por trás. O botão "voltar" do Android já não sai do Portal no início nem depois de fechar uma app: cada toque deixa uma guarda (até 8). Ecrã sempre ligado: volta a pedir se o telemóvel o largar, pede outra vez ao tocares na app, ☀ na barra da app (apagado se o telemóvel não deixar) e aviso quando não deixa (por exemplo, poupança de bateria). |
 | 3.5 | 12/12/2026 | Back button, lock returns, screen on | O botão "voltar" do Android já não sai do Portal: volta um passo dentro dele (fecha a janela de cima, as Definições, a Documentação ou a app; dentro de uma app, volta primeiro às páginas da própria app). Ao desbloquear, voltas onde estavas: à app que estava aberta (fica aberta por baixo do bloqueio) ou às Definições, na mesma secção. Nova opção por app, no menu ⋯: "Ecrã sempre ligado nesta app" — com a app aberta, o ecrã não se apaga e o Portal não bloqueia com o tempo; bloqueia-se com o novo botão 🔒 na barra da app ou ao sair. Só neste aparelho. |
@@ -62,6 +63,8 @@ O Portal abre e gere as tuas apps (as que fazes nos chats do Claude). Guarda tud
 **Na 3.6:** entrada rápida (a confirmação no Drive faz-se por trás); o "voltar" no início já não sai do Portal; "Ecrã sempre ligado" mais firme, com ☀ na barra da app e aviso quando o telemóvel não deixa.
 
 **Na 3.7:** voltar pelas "vigias" do Chrome (também dentro das apps, com a regra 9 das Regras v4); versão visível ao juntar; .zip com várias versões; eliminar uma versão (só o master); mudar o ícone de uma app; sem o ☀; Diagnóstico em Definições → Sobre.
+
+**Na 3.8:** versões pelo número da app (2.1, 1.9…); tamanho da letra de 75% a 125% (11 botões); Novidades em listas de 10 versões (como as Regras para apps v7, regras 10 e 11).
 
 **Na 3.4:** nome e logótipo do Portal escolhidos no Aspeto (iguais em todos os aparelhos e no ícone instalado) e mais ajustes; versões das apps numa fila, pela versão que a app declara; eliminar do Drive só no master device; menu ⋯ sem botões vermelhos; aparelhos mais rápidos; ligar ao Drive sozinho.
 
@@ -178,7 +181,7 @@ Se algo falhar, diz-me o número do teste e o que apareceu no ecrã.
 | Documentação (feito na 1.5–1.6) | Secção no Portal, atrás do PIN, guardada no Drive (`Portal/documentacao/`): Portal (versões), Guias, Regras, Decisões. Juntar ficheiros e pastas, mudar o nome, apagar (vai para o lixo do Drive, 30 dias). As 4 pastas principais não se apagam. Na pasta Guias, as pastas que juntas ficam como estão; o Portal mantém a pasta "Guias - últimas versões" com uma cópia (feita no próprio Drive) da versão mais recente de cada guia "N - Título (vX).pdf" (1.8). Arquivo automático: cada versão nova do Portal guarda-se sozinha em Portal (versões). |
 | Dados de cada app (feito na 1.5) | Cada app tem o seu próprio `localStorage`, separado das outras. |
 | Regras para apps | Ficam dentro do Portal, guardadas no teu Drive (não no GitHub), escondidas atrás de uma palavra-passe, para ver e descarregar (fase 2). |
-| Temas e aspeto | Original, Grafite (3.1), Claro e Escuro, em Definições → Aspeto. Na 3.0: aspeto mais simples, logótipo novo (o arco). Na 3.1: logótipo em grafite e lima (o Bruno escolheu a variante 2); tamanho da letra de 50% a 150% **só no Portal** (as apps ficam como são), mudando o texto e os blocos sem encolher o ecrã (todos os tamanhos em `rem`). |
+| Temas e aspeto | Original, Grafite (3.1), Claro e Escuro, em Definições → Aspeto. Na 3.0: aspeto mais simples, logótipo novo (o arco). Na 3.1: logótipo em grafite e lima (o Bruno escolheu a variante 2); tamanho da letra de 75% a 125% (desde a 3.8; antes 50% a 150%) **só no Portal** (as apps ficam como são), mudando o texto e os blocos sem encolher o ecrã (todos os tamanhos em `rem`). |
 | Modos dos aparelhos | No browser (sem instalar): só com internet; os programas ficam em cache para abrir mais depressa, os dados não ficam guardados. Instalado no PC: guarda tudo no aparelho (a pasta à tua escolha fica para mais tarde, M6). Instalado no Android: guarda no telemóvel. Todas as transferências se veem e podem ser canceladas ou retomadas. |
 | Formato das apps | Ficheiro "Regras para apps do Portal": juntar a cada chat de app. |
 | Para mais tarde | Exportar tudo (B2). Não (decidido a 10/12): cifra dos dados guardados no aparelho (A6), pasta à escolha no PC instalado (M6), BitLocker no PC. |

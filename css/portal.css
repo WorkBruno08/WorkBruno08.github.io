@@ -1,6 +1,6 @@
 /* Portal — estilos */
 :root{
-  --portal-versao:"3.7";
+  --portal-versao:"3.8";
   --raio:1rem;
   font-family:"Inter","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
   color:var(--tinta); background:var(--fundo);
@@ -380,9 +380,9 @@ input:not([type=file]):not([type=range]),select{border-radius:0.625rem;padding:.
 /* app aberta: barra fina */
 .barra-app{border-bottom:1px solid var(--borda);min-height:2.5rem}
 /* tamanho da letra */
-.letra{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
-.letra input[type=range]{flex:1;min-width:11.25rem;accent-color:var(--acento)}
-.letra output{font-weight:700;min-width:3.5em;text-align:right;font-variant-numeric:tabular-nums}
+.letra-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.6rem,1fr));gap:.4rem;margin:.3rem 0 .6rem}
+.letra-ops button{border:1px solid var(--linha);background:var(--cartao);color:var(--texto);border-radius:var(--raio-p,8px);padding:.45rem 0;font:inherit;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.letra-ops button[aria-pressed=true]{background:var(--acento);border-color:var(--acento);color:var(--sobre-acento,#fff)}
 .letra-amostra{margin:.5rem 0 0;color:var(--suave)}
 
 /* fase 6 */
@@ -461,3 +461,6 @@ input:not([type=file]):not([type=range]),select{border-radius:0.625rem;padding:.
 .v-destino.nova{color:var(--ok,#2e7d4f)}
 .v-destino.repetida,.v-destino.erro{color:var(--erro,#b3261e)}
 .v-destino.antiga,.v-destino.passa{color:var(--suave,#666)}
+/* 3.8: novidades em listas de 10 versões */
+.grupo-novidades{border-bottom:1px solid var(--linha);padding:.3rem 0}
+.grupo-novidades>summary{cursor:pointer;font-weight:700;padding:.35rem 0}

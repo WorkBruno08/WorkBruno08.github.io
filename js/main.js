@@ -12,12 +12,13 @@ import * as Correio from './correio.js';
 import * as Digital from './digital.js';
 import * as Marca from './marca.js';
 
-const VERSAO = '3.7';
-const VERSAO_PORTAL = 'Portal 3.7 · 14/12/2026';
+const VERSAO = '3.8';
+const VERSAO_PORTAL = 'Portal 3.8 · 15/12/2026';
 // Versão que cada ficheiro deve ter nesta versão do Portal (para detetar atualizações incompletas)
-const ESPERADO = { 'index.html': '3.7', 'css/portal.css': '3.7', 'js/main.js': '3.7', 'js/aparelhos.js': '3.4', 'js/cofre.js': '1.4', 'js/drive.js': '3.7', 'js/apps.js': '3.7', 'js/dados.js': '3.1', 'js/sinc.js': '3.1', 'js/loja.js': '3.7', 'js/cifra.js': '3.4', 'js/correio.js': '3.1', 'js/digital.js': '3.1', 'js/marca.js': '3.4', 'js/gavetabd.js': '1.5', 'js/gaveta.js': '1.5', 'sw.js': '3.7' };
+const ESPERADO = { 'index.html': '3.8', 'css/portal.css': '3.8', 'js/main.js': '3.8', 'js/aparelhos.js': '3.4', 'js/cofre.js': '1.4', 'js/drive.js': '3.7', 'js/apps.js': '3.7', 'js/dados.js': '3.1', 'js/sinc.js': '3.1', 'js/loja.js': '3.8', 'js/cifra.js': '3.4', 'js/correio.js': '3.1', 'js/digital.js': '3.1', 'js/marca.js': '3.4', 'js/gavetabd.js': '1.5', 'js/gaveta.js': '1.5', 'sw.js': '3.8' };
 // Novidades: título em inglês (máx. 40 caracteres) e descrição em português
 const NOVIDADES = [
+  { v: '3.8', data: '15/12/2026', titulo: 'Version names, text size 75-125%', texto: 'As versões das apps aparecem só pelo número da própria app (por exemplo, 2.1 ou 1.9) em vez de "Versão 5 (2.1 da app)": nas Versões ativas, nos cartões do início, no menu ⋯, nas transferências e ao eliminar uma versão. O número interno do Portal (v5) só aparece quando a app não diz a sua versão. Tamanho da letra de 75% a 125%, em 11 botões de 5 em 5, como nas apps (Regras para apps, regra 10); um valor antigo fora disto passa ao mais próximo. Corrigido: ao mudar para uma versão mais antiga (Versões ativas), o cartão mostrava o número da mais recente. As Novidades do Portal aparecem em listas de 10 versões (3.0 a 3.9, 2.0 a 2.9, 1.0 a 1.9), só a mais recente aberta, como nas apps (regra 11).' },
   { v: '3.7', data: '14/12/2026', titulo: 'Back inside apps, versions, app icon', texto: 'Voltar no Android: o Portal passa a usar a forma própria do Chrome para o gesto e o botão "voltar" (CloseWatcher), no Portal e dentro da app aberta, em vez de depender do histórico, que o Chrome saltava. Dentro de uma app, o voltar fecha primeiro as janelas da app, depois deixa a app voltar atrás sozinha (se ela o souber fazer: Regras para apps v4) e só então fecha a app. No início e no PIN nunca sai. Tirado o ☀ da barra; em Definições → Sobre há um Diagnóstico (voltar e ecrã sempre ligado). Juntar e Atualizar mostram, antes de confirmares, a versão que vem e o que lhe acontece (passa a ser a usada, fica como antiga ou já existe). Um .zip com várias versões da mesma app (vários .zip, várias pastas com index.html ou vários .html) é dividido e cada versão é guardada pela ordem. O master device pode eliminar uma versão de uma app (⋯ → Versão ativa, ou Definições → Este aparelho → Versões…), com a palavra-passe de eliminação. Em ⋯ → Editar já se pode mudar (ou tirar) a imagem do ícone da app, igual em todos os aparelhos.' },
   { v: '3.6', data: '14/12/2026', titulo: 'Faster start, back button fixed', texto: 'Entrar no Portal é muito mais rápido: num aparelho que já estava aprovado, o início aparece logo depois do PIN e a confirmação no Drive (aprovação, chaves, logótipo) faz-se por trás; antes esperava por várias leituras ao Drive (no master device ainda mais). O botão "voltar" do Android já não sai do Portal no início nem depois de fechar uma app: o Chrome saltava as entradas que o Portal punha sem um toque; agora cada toque deixa uma guarda (até 8), por isso aguenta vários "voltar" seguidos. Ecrã sempre ligado: volta a pedir ao telemóvel se ele o largar, pede outra vez ao tocares na app, mostra um ☀ na barra da app (apagado se o telemóvel não deixar) e avisa quando não deixa (por exemplo, com a poupança de bateria ligada).' },
   { v: '3.5', data: '12/12/2026', titulo: 'Back button, lock returns, screen on', texto: 'O botão "voltar" do Android já não sai do Portal: volta um passo dentro dele (fecha a janela de cima, as Definições, a Documentação ou a app; dentro de uma app, volta primeiro às páginas da própria app). Ao desbloquear, voltas onde estavas: à app que estava aberta (fica aberta por baixo do bloqueio) ou às Definições, na mesma secção. Nova opção por app, no menu ⋯: "Ecrã sempre ligado nesta app" — com a app aberta, o ecrã não se apaga e o Portal não bloqueia com o tempo; bloqueia-se com o novo botão 🔒 na barra da app ou ao sair. Só neste aparelho.' },
@@ -54,6 +55,9 @@ const NOVIDADES = [
 ];
 const CFG = window.PORTAL_CONFIG || {};
 // Nome mostrado (para ter um segundo Portal noutra conta, com outro nome): config.js → nome: "…" (3.2)
+// 3.8: as versões aparecem pelo número da app (2.1, 1.9…); o número interno do Portal (v5) só quando a app não diz a sua
+const rotV = (n, dec) => dec ? String(dec) : 'v' + n;
+const decNaLoja = (x, n) => x?.versoesDaApp?.['v' + n] || (n === x?.versao ? x?.versaoApp : null) || null;
 const NOME = String(CFG.nome || 'Portal').slice(0, 30);
 // 3.4: nome e logótipo escolhidos em Definições → Aspeto (o nome do config.js fica como nome de origem)
 let MARCA = Marca.lerLocal();
@@ -111,25 +115,33 @@ function desenharOla() {
   $('#ola-sub').textContent = `${data.charAt(0).toUpperCase() + data.slice(1)} · ${n ? n + ' app' + (n === 1 ? '' : 's') + ' neste aparelho' : 'ainda sem apps neste aparelho'}`;
   $('#n-apps').textContent = n ? String(n) : '';
 }
-// Tamanho da letra (3.0): 50% a 150% de tudo, incluindo as apps; guardado neste aparelho
+// Tamanho da letra: guardado neste aparelho, só no Portal. 3.8: de 75% a 125%, de 5 em 5 (11 botões), como nas apps
+// (Regras para apps, regra 10); um valor antigo fora disto passa ao mais próximo
+const LETRAS = [75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125];
 function aplicarLetra(v) {
-  v = Math.min(150, Math.max(50, Math.round(+v || 100)));
+  v = Math.min(125, Math.max(75, Math.round((+v || 100) / 5) * 5));
   // Só o Portal: muda a letra de base (todos os tamanhos estão em rem). As apps abrem no seu próprio documento e ficam como são.
   document.documentElement.style.setProperty('--letra', String(v / 100));
   return v;
 }
 try { aplicarLetra(localStorage.getItem('portal:letra')); } catch (e) {}
+function letraAtual() { let v = 100; try { v = +localStorage.getItem('portal:letra') || 100; } catch (e) {} return Math.min(125, Math.max(75, Math.round(v / 5) * 5)); }
 function desenharLetra() {
-  let v = 100; try { v = +localStorage.getItem('portal:letra') || 100; } catch (e) {}
-  $('#d-letra').value = v; $('#d-letra-v').textContent = v + '%';
+  const atual = letraAtual(), cx = $('#d-letra-ops');
+  if (!cx.children.length) for (const v of LETRAS) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.letra = v; b.textContent = v + '%';
+    b.onclick = () => mudarLetra(v);
+    cx.appendChild(b);
+  }
+  for (const b of cx.children) b.setAttribute('aria-pressed', String(+b.dataset.letra === atual));
 }
-$('#d-letra').oninput = e => { $('#d-letra-v').textContent = e.target.value + '%'; };
-$('#d-letra').onchange = e => {
-  const v = aplicarLetra(e.target.value);
+function mudarLetra(v) {
+  v = aplicarLetra(v);
   try { localStorage.setItem('portal:letra', String(v)); } catch (x) {}
   registar('info', `Tamanho da letra: ${v}%.`);
-};
-$('#d-letra-repor').onclick = () => { $('#d-letra').value = 100; $('#d-letra').onchange({ target: $('#d-letra') }); desenharLetra(); };
+  desenharLetra();
+}
+$('#d-letra-repor').onclick = () => mudarLetra(100);
 function iconeEl(app, el) {
   el.textContent = '';
   if (app.icone) { const i = document.createElement('img'); i.src = app.icone; i.alt = ''; el.appendChild(i); el.style.background = ''; }
@@ -1647,7 +1659,7 @@ async function atualizarApps() {
     const b = document.createElement('button'); b.className = 'abrir'; b.type = 'button';
     const ic = document.createElement('div'); ic.className = 'icone-app'; iconeEl(app, ic);
     const nome = document.createElement('b'); nome.textContent = app.nome;
-    const info = document.createElement('small'); info.textContent = `versão ${app.versao}${app.versaoApp ? ' (' + app.versaoApp + ')' : ''} · ${tam(app.tamanho)}`;
+    const info = document.createElement('small'); info.textContent = `${rotV(app.versao, app.versaoApp)} · ${tam(app.tamanho)}`;
     const chip = document.createElement('span');
     if (pend.has(app.id)) { chip.className = 'chip pend'; chip.textContent = E.pausado ? '⏸ em pausa' : '↑ por enviar'; }
     else if (E.dadosPend[app.id]) { chip.className = 'chip pend'; chip.textContent = E.pausado ? '⏸ dados em pausa' : '↑ dados por enviar'; }
@@ -1660,7 +1672,7 @@ async function atualizarApps() {
       nova.onclick = ev => { ev.stopPropagation(); abrirJanelaTransf(); };
       b.appendChild(nova);
     } else if (noDrive && noDrive.versao > (app.versao || 0) && !pend.has(app.id) && !(app.versaoFixada && noDrive.versao <= (app.fixadaComUltima || 0))) {
-      const nova = document.createElement('span'); nova.className = 'chip nova'; nova.textContent = `↓ versão ${noDrive.versao} no Drive`;
+      const nova = document.createElement('span'); nova.className = 'chip nova'; nova.textContent = `↓ ${rotV(noDrive.versao, decNaLoja(noDrive, noDrive.versao))} no Drive`;
       nova.title = 'Há uma versão mais recente desta app no Drive';
       nova.onclick = ev => { ev.stopPropagation(); transferirDaDrive(noDrive, noDrive.versao, app); };
       b.appendChild(nova);
@@ -1689,7 +1701,7 @@ function desenharLoja() {
     const b = document.createElement('button'); b.className = 'abrir'; b.type = 'button';
     const ic = document.createElement('div'); ic.className = 'icone-app'; iconeEl({ id: x.id, nome: x.nome }, ic);
     const nome = document.createElement('b'); nome.textContent = x.nome;
-    const info = document.createElement('small'); info.textContent = `versão ${x.versao} · ${tam(x.tamanho)}`;
+    const info = document.createElement('small'); info.textContent = `${rotV(x.versao, decNaLoja(x, x.versao))} · ${tam(x.tamanho)}`;
     const chip = document.createElement('span'); chip.className = 'chip nova'; if (E.transfApp?.id === x.id) chip.dataset.transf = '1'; chip.textContent = E.transfApp?.id === x.id ? chipTransf() : '↓ Transferir';
     b.append(ic, nome, info, chip);
     b.onclick = () => E.transfApp?.id === x.id ? abrirJanelaTransf() : transferirDaDrive(x, x.versao, null);
@@ -1760,12 +1772,13 @@ async function transferirDaDrive(x, versao, local, pastaId = null) {
   }
   if (aplicarBloqueioVersao()) return;
   if (!E.online || !Drive.temToken()) { aviso('Para transferir do Drive é preciso internet e ligar ao Drive.', { erro: true, acao: { texto: 'Ligar', fn: async () => { if (await ligarGoogle()) processarFila(); } } }); return; }
-  const titulo = !local ? `Transferir “${x.nome}”?` : versao > (local.versao || 0) ? `Atualizar “${x.nome}” para a versão ${versao}?` : `Usar a versão ${versao} de “${x.nome}”?`;
-  const texto = !local ? `Versão ${versao} · cerca de ${tam(x.tamanho)}. Fica neste aparelho; os dados da app vêm do Drive.`
-    : `Neste aparelho tens a versão ${local.versao}. Os dados da app não mudam.`;
+  const rv = rotV(versao, decNaLoja(x, versao));
+  const titulo = !local ? `Transferir “${x.nome}”?` : versao > (local.versao || 0) ? `Atualizar “${x.nome}” para a ${rv}?` : `Usar a ${rv} de “${x.nome}”?`;
+  const texto = !local ? `${rv} · cerca de ${tam(x.tamanho)}. Fica neste aparelho; os dados da app vêm do Drive.`
+    : `Neste aparelho tens a ${rotV(local.versao, local.versaoApp)}. Os dados da app não mudam.`;
   if (!(await confirmar(titulo, texto, { sim: local ? 'Mudar' : 'Transferir' }))) return;
   if (E.transfApp) { abrirJanelaTransf(); return; }
-  E.transfApp = { id: x.id, nome: x.nome, versao, x, local, T: Loja.novaTransferencia(x, versao, { local, pastaId }),
+  E.transfApp = { id: x.id, nome: x.nome, versao, rv, x, local, T: Loja.novaTransferencia(x, versao, { local, pastaId }),
     feito: 0, total: x.tamanho || 0, inicio: Date.now(), estado: 'a transferir', erro: null, controlo: null, aCorrer: false };
   abrirJanelaTransf();
   correrTransf();
@@ -1791,7 +1804,7 @@ async function correrTransf() {
     historicoTransf({ dir: 'down', o: `${x.nome}: programa, versão ${versao}`, bytes: r.bytes, ms: Date.now() - J.inicio, ok: true });
     E.transfApp = null;
     if ($('#dlg-transf-app').open) $('#dlg-transf-app').close();
-    aviso(local ? `“${x.nome}”: versão ${versao} neste aparelho.` : `“${x.nome}” transferida. Os dados vêm do Drive.`, { registo: false });
+    aviso(local ? `“${x.nome}”: ${J.rv} neste aparelho.` : `“${x.nome}” transferida. Os dados vêm do Drive.`, { registo: false });
     await atualizarApps();
     E.dadosProntos = instalado();   // a app nova precisa dos dados dela
     processarFila();
@@ -1851,7 +1864,7 @@ function desenharTransfApp() {
   for (const el of $$('[data-transf]')) el.textContent = chipTransf();
   const { p, txt } = textoTransfApp(J);
   $('#ta-titulo').textContent = J.estado === 'em pausa' ? `“${J.nome}” em pausa` : `A transferir “${J.nome}”`;
-  $('#ta-sub').textContent = `${J.local ? (J.versao > (J.local.versao || 0) ? 'Atualizar para a' : 'Mudar para a') : 'Do Drive para este aparelho:'} versão ${J.versao}`;
+  $('#ta-sub').textContent = `${J.local ? (J.versao > (J.local.versao || 0) ? 'Atualizar para a' : 'Mudar para a') : 'Do Drive para este aparelho:'} ${J.rv || 'versão ' + J.versao}`;
   const b = $('#ta-barra'); b.firstElementChild.style.width = (p * 100).toFixed(1) + '%'; b.lastElementChild.textContent = Math.floor(p * 100) + '%';
   $('#ta-linha').textContent = txt;
   $('#ta-erro').textContent = J.estado === 'erro' ? J.erro || '' : '';
@@ -1870,7 +1883,7 @@ function desenharReceber() {
   const J = E.transfApp;
   if (J) {
     const { p, txt } = textoTransfApp(J);
-    const t = document.createElement('div'); t.textContent = `↓ ${J.nome}: programa, versão ${J.versao} · ${txt}`;
+    const t = document.createElement('div'); t.textContent = `↓ ${J.nome}: programa ${J.rv || 'v' + J.versao} · ${txt}`;
     const b = document.createElement('div'); b.className = 'progresso'; b.innerHTML = barraHTML(p);
     const l = document.createElement('div'); l.className = 'linha-btns';
     const mk = (txt, fn, cls = 'btn pequeno') => { const x = document.createElement('button'); x.type = 'button'; x.className = cls; x.textContent = txt; x.onclick = fn; return x; };
@@ -2609,13 +2622,13 @@ async function menuApp(app) {
   iconeEl(app, $('#m-icone'));
   $('#m-nome').textContent = app.nome;
   const pend = (await Apps.versoesNaFila(app.id)).length > 0;
-  $('#m-info').textContent = `versão ${app.versao}${app.versaoApp ? ' (' + app.versaoApp + ')' : ''} · ${tam(app.tamanho)} · ${app.ficheiros.length} ficheiro${app.ficheiros.length === 1 ? '' : 's'}${pend ? ' · por enviar' : app.naoEnviado ? ' · só neste aparelho' : app.drive ? ' · no Drive' : ''}`;
+  $('#m-info').textContent = `${rotV(app.versao, app.versaoApp)} · ${tam(app.tamanho)} · ${app.ficheiros.length} ficheiro${app.ficheiros.length === 1 ? '' : 's'}${pend ? ' · por enviar' : app.naoEnviado ? ' · só neste aparelho' : app.drive ? ' · no Drive' : ''}`;
   $('#m-desc').textContent = app.descricao || '';
   $('#m-desc').hidden = !app.descricao;
   $('#m-enviar').hidden = !app.naoEnviado || pend;
   const noDrive = E.loja.find(x => x.id === app.id);
   $('#m-versoes').hidden = !noDrive;
-  $('#m-versoes').textContent = `Versão ativa neste aparelho (versão ${app.versao})…`;
+  $('#m-versoes').textContent = `Versão ativa neste aparelho (${rotV(app.versao, app.versaoApp)})…`;
   $('#m-acoes').hidden = false; $('#m-editar-form').hidden = true;
   $('#m-ecra').checked = SEM_BLOQ.has(app.id);
   $('#dlg-app').showModal();
@@ -2687,13 +2700,13 @@ async function mostrarVersoes(x, app) {
   const maisRecente = x.versao || Drive.maisRecente(lista.map(v => v.n), x.versoesDaApp || {});
   $('#v-texto').textContent = (lista.length > 1
     ? (app ? 'Cada aparelho escolhe a versão que usa. Os dados da app não mudam. Toca em "Usar esta" para mudar neste aparelho.' : 'As versões desta app que estão no Drive.')
-    : `No Drive só existe a versão ${lista[0].n}. As versões anteriores ficam guardadas no Drive quando atualizas a app (⋯ → Atualizar) e aparecem aqui.`)
+    : `No Drive só existe a ${rotV(lista[0].n, decNaLoja(x, lista[0].n) || (app?.versao === lista[0].n ? app.versaoApp : null))}. As versões anteriores ficam guardadas no Drive quando atualizas a app (⋯ → Atualizar) e aparecem aqui.`)
     + (master && noDrive.length > 1 ? ' Como master device, podes eliminar uma versão (vai para o lixo do Drive, 30 dias).' : '');
   for (const v of [...lista].reverse()) {
     const li = document.createElement('li');
     const sp = document.createElement('span');
     const dec = x.versoesDaApp?.['v' + v.n] || (v.n === x.versao ? x.versaoApp : null) || (app && v.n === app.versao ? app.versaoApp : null);
-    sp.innerHTML = `<b>Versão ${v.n}</b>${dec ? ` <small>(${String(dec).replace(/[<>&]/g, '')} da app)</small>` : ''}${v.nome !== 'v' + v.n ? ` <small class="suave">(pasta “${v.nome.replace(/[<>&]/g, '')}”)</small>` : ''}${v.n === maisRecente ? ' · a mais recente' : ''}${app && v.n === app.versao ? ' · <b>neste aparelho</b>' : ''}${v.soAqui ? ' · <small class="suave">não encontrada no Drive</small>' : ''}`;
+    sp.innerHTML = `<b>${rotV(v.n, dec).replace(/[<>&]/g, '')}</b>${v.n === maisRecente ? ' · a mais recente' : ''}${app && v.n === app.versao ? ' · <b>neste aparelho</b>' : ''}${v.soAqui ? ' · <small class="suave">não encontrada no Drive</small>' : ''}`;
     li.appendChild(sp);
     if (app && v.n !== app.versao && !v.soAqui) {
       const b = document.createElement('button'); b.className = 'btn pequeno'; b.type = 'button'; b.textContent = 'Usar esta';
@@ -2723,7 +2736,7 @@ async function eliminarVersao(x, n, dec) {
   $('#dlg-eliminar').dataset.app = x.id; $('#dlg-eliminar').dataset.versao = n; $('#dlg-eliminar').dataset.rotulo = rot;
   const local = E.apps.find(a => a.id === x.id);
   prepararDlgEliminar({ titulo: `Eliminar a versão ${rot} de “${x.nome}”`, rotulo: `Escreve a versão para confirmar: ${rot}`, botao: 'Eliminar esta versão',
-    texto: `<p>A versão ${n}${dec ? ' (' + String(dec).replace(/[<>&]/g, '') + ' da app)' : ''} vai para o lixo do Google Drive (30 dias). As outras versões e os dados da app ficam.</p>`
+    texto: `<p>A versão ${String(rot).replace(/[<>&]/g, '')} vai para o lixo do Google Drive (30 dias). As outras versões e os dados da app ficam.</p>`
       + (n === x.versao ? '<p><b>É a versão mais recente:</b> passa a ser usada a mais alta das que ficam.</p>' : '')
       + (local?.versao === n ? '<p>É a que usas neste aparelho: continua aqui até mudares (⋯ → Versão ativa).</p>' : '') });
 }
@@ -3353,7 +3366,7 @@ async function desenharAparelho() {
   partes.push(['O Portal (o próprio programa)', casca]);
   partes.push(['Bibliotecas que as apps usam (para funcionar sem internet)', await tamanhoCache('cdn')]);
   let progs = 0;
-  for (const app of E.apps) { const t = await tamanhoCache(`app:${app.id}:v${app.versao}`); progs += t; partes.push([`Programa de ${app.nome} (versão ${app.versao})`, t]); }
+  for (const app of E.apps) { const t = await tamanhoCache(`app:${app.id}:v${app.versao}`); progs += t; partes.push([`Programa de ${app.nome} (${rotV(app.versao, app.versaoApp)})`, t]); }
   let velhas = 0; for (const n of nomes.filter(n => n.startsWith('app:') && !E.apps.some(a => n === `app:${a.id}:v${a.versao}`))) velhas += await tamanhoCache(n);
   if (velhas) partes.push(['Restos de versões antigas de apps', velhas]);
   const dados = Object.values(td).reduce((x, d) => x + (d.bytes || 0), 0);
@@ -3379,13 +3392,23 @@ async function desenharSobre() {
     ? `Atualização incompleta! Estes ficheiros não estão na versão certa: ${difer.map(([f, v]) => `${f} (tem ${v}, devia ter ${ESPERADO[f]})`).join(', ')}. Envia-os outra vez para a pasta certa no GitHub.`
     : 'Todos os ficheiros estão na versão certa: ' + Object.entries(vf).map(([f, v]) => `${f} ${v}`).join(' · ');
   desenharDiagnostico();
+  // 3.8: em listas de 10 versões (3.0 a 3.9, 2.0 a 2.9…), a mais recente em cima; só o grupo mais recente aberto
   const nv = $('#d-novidades'); nv.textContent = '';
-  for (const n of NOVIDADES) {
-    const a = document.createElement('article');
-    const h = document.createElement('h4'); h.textContent = `${n.v} · ${n.titulo}`;
-    const d = document.createElement('p'); d.textContent = n.data;
-    const t = document.createElement('p'); t.textContent = n.texto;
-    a.append(h, d, t); nv.appendChild(a);
+  const grupos = new Map();
+  for (const n of NOVIDADES) { const g = String(n.v).split('.')[0]; if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(n); }
+  let primeiro = true;
+  for (const [g, lista] of grupos) {
+    const det = document.createElement('details'); det.className = 'grupo-novidades'; det.open = primeiro; primeiro = false;
+    const sm = document.createElement('summary'); sm.textContent = `Versões ${g}.0 a ${g}.9`;
+    det.appendChild(sm);
+    for (const n of lista) {
+      const a = document.createElement('article');
+      const h = document.createElement('h4'); h.textContent = `${n.v} · ${n.titulo}`;
+      const d = document.createElement('p'); d.textContent = n.data;
+      const t = document.createElement('p'); t.textContent = n.texto;
+      a.append(h, d, t); det.appendChild(a);
+    }
+    nv.appendChild(det);
   }
 }
 function desenharDiagnostico() {
